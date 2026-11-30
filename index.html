@@ -249,7 +249,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
       <div id="thrRows"></div>
     </div>
     <div class="setcard"><h3 data-i="settings.refresh"></h3><div class="segRow" id="refreshSeg"></div></div>
-    <div class="setcard"><h3 data-i="settings.liveData"></h3><div class="proxyHint" data-i="settings.liveDataHint"></div></div>
+    <div class="setcard"><h3 data-i="settings.liveData"></h3><div class="proxyHint" data-i="settings.liveDataHint"></div><input class="proxyInput" id="proxyInput" type="text" placeholder="https://gold-relay.your-sub.workers.dev" autocomplete="off" spellcheck="false"></div>
     <div class="setcard" id="notifCard"><h3 data-i="notif.title"></h3>
       <div class="notifToggleRow">
         <label class="switch">
@@ -297,7 +297,7 @@ const I18N = {
   "chart.legend.tenkan":"Tenkan (9)","chart.legend.kijun":"Kijun (26)","chart.legend.kumo":"Kumo cloud","chart.legend.chikou":"Chikou (−26)","chart.future":"future",
   "settings.title":"Settings","settings.language":"Language","settings.lang.fa":"فارسی","settings.lang.en":"English",
   "settings.thresholds":"Signal thresholds","settings.rsiBuy":"RSI buy (oversold)","settings.rsiSell":"RSI sell (overbought)",
-  "settings.buyScore":"Buy score","settings.sellScore":"Sell score","settings.refresh":"Auto-refresh (seconds)","settings.refresh.off":"Off","settings.liveData":"Live data","settings.liveDataHint":"Prices update automatically from tgju.org — no setup, host, or proxy needed.","status.live":"LIVE","status.cached":"CACHED","status.offline":"OFFLINE",
+  "settings.buyScore":"Buy score","settings.sellScore":"Sell score","settings.refresh":"Auto-refresh (seconds)","settings.refresh.off":"Off","settings.liveData":"Live data","settings.liveDataHint":"Price is read from tgju.org via free public CORS relays (unreliable — they fail often). For a RELIABLE connection, deploy the personal Worker (tgju-worker.js — free, 2 min) and paste its URL below; it's tried first.","status.live":"LIVE","status.cached":"CACHED","status.offline":"OFFLINE",
   "settings.source":"Data source","settings.about":"About",
   "settings.aboutText":"GoldTracker scrapes tgju.org for the 18-karat gram gold price and 365-day history, then computes RSI, Stochastic, MACD, Bollinger Bands, CCI, ADX/DI, ATR and EMA (20/50/200, golden/death cross) to produce a weighted buy/sell signal.",
   "settings.reset":"Reset to defaults","price.demo":"Demo data","price.updated":"Updated",
@@ -322,7 +322,7 @@ const I18N = {
   "chart.legend.tenkan":"تنکان (۹)","chart.legend.kijun":"کیجون (۲۶)","chart.legend.kumo":"ابر کومو","chart.legend.chikou":"چیکو (−۲۶)","chart.future":"آینده",
   "settings.title":"تنظیمات","settings.language":"زبان","settings.lang.fa":"فارسی","settings.lang.en":"English",
   "settings.thresholds":"آستانه‌های سیگنال","settings.rsiBuy":"آستانه خرید RSI","settings.rsiSell":"آستانه فروش RSI",
-  "settings.buyScore":"امتیاز خرید","settings.sellScore":"امتیاز فروش","settings.refresh":"به‌روزرسانی خودکار","settings.refresh.off":"خاموش","settings.liveData":"داده‌ی زنده","settings.liveDataHint":"قیمت‌ها به‌صورت خودکار از tgju.org به‌روز می‌شن — نیازی به تنظیم، هاست یا پراکسی نیست.","status.live":"زنده","status.cached":"ذخیره‌شده","status.offline":"آفلاین",
+  "settings.buyScore":"امتیاز خرید","settings.sellScore":"امتیاز فروش","settings.refresh":"به‌روزرسانی خودکار","settings.refresh.off":"خاموش","settings.liveData":"داده‌ی زنده","settings.liveDataHint":"قیمت از tgju.org از طریقِ واسطه‌هایِ عمومیِ رایگان خونده می‌شه (ناپایدار — زیاد قطع می‌کنن). برای اتصالِ مطمئن، Workerِ شخصیِ tgju-worker.js رو بساز (رایگان، ۲ دقیقه) و آدرسش رو پایین بذار — اول از اون خونده می‌شه.","status.live":"زنده","status.cached":"ذخیره‌شده","status.offline":"آفلاین",
   "settings.source":"منبع داده","settings.about":"درباره برنامه",
   "settings.aboutText":"GoldTracker داده‌ی قیمت طلای ۱۸ عیار و تاریخچه‌ی ۳۶۵ روزه را از tgju.org می‌خواند و با RSI، استوکاستیک، MACD، باندهای بولینگر، CCI، ADX/DI، ATR و EMA (۲۰/۵۰/۲۰۰ و تقاطع طلایی/مرگ)، یک سیگنال وزن‌دار خرید/فروش می‌سازد.",
   "settings.reset":"بازنشانی به پیش‌فرض","price.demo":"داده نمایشی","price.updated":"به‌روزرسانی",
@@ -486,7 +486,7 @@ function renderPrice(){
     ? `منبع: <b style="color:#39ff7a">tgju.org</b> (قیمت <b style="color:#39ff7a">دقیق</b>) · به‌روزرسانی: <b style="color:var(--cyan)">${fmtSiteTime(live&&live.dateFa)}</b>`
     : _fetching
       ? `منبع: tgju.org — <b style="color:var(--dim)">در حال اتصال…</b>`
-      : `منبع: tgju.org — <b style="color:var(--red)">اتصال برقرار نشد</b> · ${location.protocol==="file:"?'راهِ مطمئن: <b style="color:#f5c451">اجرای start.bat</b>':'<b style="color:#f5c451">pip install curl_cffi</b>'}`;
+      : `منبع: tgju.org — <b style="color:var(--red)">اتصال برقرار نشد</b> · <b style="color:#f5c451">واسطه‌هایِ عمومی قطع‌اند — در «تنظیمات» یه Workerِ شخصی بذار</b>`;
   document.getElementById("priceCard").innerHTML=`
    <div class="row"><span class="title">${t("price.title")}</span><span class="unit">${t("price.rials")}</span></div>
    <div class="price">${live?fmt(live.price):"—"}${liveTgju?"":' <span style="font-size:.45em;color:var(--red);vertical-align:middle;font-weight:600">(قدیمی)</span>'}</div>
@@ -836,15 +836,13 @@ function fetchLive(silent){
     window.__tgjuGuard=setTimeout(()=>{if(_fetching){if(btn&&!_silent)btn.classList.remove("spin");_fetching=false;if(!_silent)flashErr(false)}},16000);
     return;                       // spinner + _fetching cleared in __tgjuCb
   }
-  // Browser path — NO PHP, NO ratio, NO fabricated price. Two browser modes:
-  //  - served from the local Python server (localhost: goldtracker_server.py)
-  //    -> fetch /tgju (server-side, no CORS, no relay — reliable; like the APK);
-  //  - file:// or any host -> read tgju through a hardcoded transparent CORS
-  //    relay (cors.eu.org / test.cors.workers.dev — best-effort; may be filtered
-  //    in some networks). The user never configures anything.
-  // On failure, keep the last-known price (marked stale) + an honest note.
-  const onLocal = location.protocol==="http:" && (location.hostname==="localhost"||location.hostname==="127.0.0.1");
-  (onLocal ? fetchLiveLocal() : fetchLiveViaWorker()).then(snap=>{
+  // Browser path — NO PHP, NO ratio, NO fabricated price. tgju sends no ACAO
+  // (CORS wall), so the page reads tgju through a CHAIN of public CORS relays
+  // (best-effort: they're free + overloaded, so they fail often — the chain
+  // tries each in turn + uses the first that returns real tgju HTML). For a
+  // RELIABLE connection, set a personal Cloudflare Worker URL in Settings
+  // (state.proxyUrl is tried first). On failure: keep last price (stale) + note.
+  fetchLiveViaWorker().then(snap=>{
     _fetching=false;
     if(snap&&snap.livePrice>0){applyLive(snap);render()}
     else{_lastLiveOK=false;renderPrice();if(!_silent)flashErr(true)}
@@ -861,39 +859,40 @@ window.__tgjuCb=function(snap){
     else{_lastLiveOK=false;renderPrice();if(!_silent)flashErr(false)}
   }catch(e){if(!_silent)flashErr(false)}finally{if(btn&&!_silent)btn.classList.remove("spin");_fetching=false}
 };
-// ---------- live price source: tgju.org (native bridge | transparent relay) ----------
+// ---------- live price source: tgju.org (native bridge | CORS relay chain) ----------
 // The page reads tgju.org's homepage + the geram18 row EXACTLY as shown on the
 // site — price, change %, low/high + site time — the same cell the XPath
 // /html/body/main/div[1]/div[2]/div/ul/li[4]/span[1]/span points to (verified:
 // both return the identical value). NO ratio, NO multiplication, NO PHP.
-// In the APK, MainActivity$Bridge.fetchTgju does the HTTP with java.net.
-// HttpURLConnection (native — no browser CORS) and calls window.__tgjuCb. In a
-// browser, tgju sends no ACAO (CORS wall), so tgjuFetch reads it through a
-// hardcoded transparent CORS relay (cors.eu.org / test.cors.workers.dev — both
-// return ACAO:* + the full homepage; verified working from a local file:// page,
-// no host needed 2026-11). The user never configures a relay. The 365-day chart
-// history is fetched once at load (fetchHistoryOnce) through the same relay.
+// In the APK, MainActivity$Bridge.fetchTgju does the HTTP natively (java.net —
+// no browser CORS) and calls window.__tgjuCb. In a browser, tgju sends no ACAO
+// (CORS wall), so tgjuFetch reads it through a chain of public CORS relays
+// (best-effort) OR a personal Cloudflare Worker (state.proxyUrl — reliable).
+// The 365-day chart history is fetched once at load (fetchHistoryOnce) likewise.
 let SESSION = { low: (DATA.live && DATA.live.low) || Infinity, high: (DATA.live && DATA.live.high) || 0 };
-// Hardcoded TRANSPARENT CORS readers — the user never configures or sees these.
-// A browser can't read tgju.org directly (tgju sends no ACAO — CORS wall), so
-// the page reads tgju through one of these public CORS-enabled relays (they add
-// Access-Control-Allow-Origin: * so the browser can read the response). Tried in
-// order; the first that returns real tgju HTML wins. Verified working from a
-// local file:// page (no host needed) 2026-11: allorigins/raw (ACAO:*, most
-// reliable) is tried first; cors.eu.org (ACAO:* but intermittent) + test.cors.
-// workers.dev (ACAO:'https:' — https origins only) as fallbacks. The local
-// Python server (goldtracker_server.py, curl_cffi) bypasses these entirely.
-// state.proxyUrl (a user's own Worker), if set, is tried first as an override.
+// Public CORS relays — the user never configures or sees these. A browser can't
+// read tgju.org directly (tgju sends no ACAO — CORS wall), so the page tries
+// these public relays in order (each adds Access-Control-Allow-Origin so the
+// browser can read the response) + uses the first that returns real tgju HTML.
+// NOTE: these are FREE + OVERLOADED services — they fail often (429/5xx/timeout).
+// For a RELIABLE read, set a personal Cloudflare Worker URL in Settings
+// (state.proxyUrl is tried first, before this chain). Tested 2026-11: all public
+// relays are intermittent; the chain is best-effort, the Worker is the fix.
 const TGJU_PROXIES = [
-  u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u),   // ACAO:* — file://-compatible, reliable
-  u => "https://cors.eu.org/" + u,                                       // ACAO:* but intermittent
-  u => "https://test.cors.workers.dev/?" + encodeURIComponent(u),       // ACAO:'https:' — https origins only
+  u => "https://api.codetabs.com/v1/proxy/?quest=" + encodeURIComponent(u),
+  u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u),
+  u => "https://corsproxy.io/?url=" + encodeURIComponent(u),
+  u => "https://cors.eu.org/" + u,
+  u => "https://api.allorigins.win/get?url=" + encodeURIComponent(u),
+  u => "https://whateverorigin.org/get?url=" + encodeURIComponent(u),
+  u => "https://test.cors.workers.dev/?" + encodeURIComponent(u),
 ];
 async function tgjuFetch(target){
-  // Read tgju.org through a transparent CORS relay (hardcoded — no user config).
-  // Tries state.proxyUrl (if set) then TGJU_PROXIES; returns the first real tgju
-  // HTML body (>200 chars). Throws only if ALL fail (caller falls back to baked).
-  const withTO=u=>{const c=new AbortController();const tid=setTimeout(()=>c.abort(),18000);return fetch(u,{cache:"no-store",signal:c.signal}).finally(()=>clearTimeout(tid))};
+  // Read tgju.org through the relay chain (state.proxyUrl first, then
+  // TGJU_PROXIES). Returns the first real tgju HTML body (>200 chars). Some
+  // relays wrap the page in JSON {contents:"..."} — unwrap if so. Throws only
+  // if ALL fail (caller falls back to baked/cached data).
+  const withTO=u=>{const c=new AbortController();const tid=setTimeout(()=>c.abort(),10000);return fetch(u,{cache:"no-store",signal:c.signal}).finally(()=>clearTimeout(tid))};
   const makers=[];
   if(state.proxyUrl) makers.push(u=>state.proxyUrl+(state.proxyUrl.includes("?")?"&":"?")+"url="+encodeURIComponent(u));
   for(const p of TGJU_PROXIES) makers.push(p);
@@ -901,7 +900,8 @@ async function tgjuFetch(target){
     try{
       const r=await withTO(make(target));
       if(!r.ok) continue;
-      const txt=await r.text();
+      let txt=await r.text();
+      if(txt && txt.trim().startsWith("{")){ try{const j=JSON.parse(txt); if(j&&typeof j.contents==="string")txt=j.contents;}catch(e){} }
       if(txt&&txt.length>200) return txt;
     }catch(e){}
   }
@@ -920,18 +920,9 @@ function parseGeram18Snap(home){
   const low=+toLatin((cells[2]||"0").replace(/,/g,"")), high=+toLatin((cells[3]||"0").replace(/,/g,""));
   return {ok:true,livePrice:price,changePercent:chg,low,high,history:null,dateFa:cells[4]||""};
 }
-async function fetchLiveLocal(){
-  // Served from the local Python server (goldtracker_server.py on localhost):
-  // read tgju through its /tgju endpoint — a server-side fetch (no browser CORS,
-  // no relay). Same reliable path the APK takes natively. Returns a snap shaped
-  // like parseGeram18Snap so applyLive handles it identically.
-  const c=new AbortController(); const tid=setTimeout(()=>c.abort(),15000);
-  const r=await fetch("/tgju",{cache:"no-store",signal:c.signal}).finally(()=>clearTimeout(tid));
-  if(!r.ok)throw new Error("/tgju "+r.status);
-  const j=await r.json();
-  if(!j||!j.livePrice)throw new Error("/tgju no price");
-  return {ok:true,livePrice:j.livePrice,changePercent:j.changePercent||0,low:j.low||0,high:j.high||0,history:null,dateFa:j.dateFa||""};
-}
+// fetchLiveLocal removed — no Python server; the browser always reads tgju
+// through the relay chain (fetchLiveViaWorker / tgjuFetch). For a reliable
+// read, set a personal Cloudflare Worker URL in Settings (state.proxyUrl).
 async function fetchLiveViaWorker(){
   // Read tgju.org's homepage through a transparent CORS relay (tgjuFetch tries
   // cors.eu.org / test.cors.workers.dev — no user config), then parseGeram18Snap
@@ -940,18 +931,10 @@ async function fetchLiveViaWorker(){
   return parseGeram18Snap(await tgjuFetch("https://www.tgju.org/"));
 }
 async function fetchHistoryOnce(){
-  // One-time at load: refresh the 365-day chart history. On the local Python
-  // server (localhost) via /tgju-history (server-side); else via the transparent
-  // CORS relay. Silent on any failure (baked history stays). Not polled.
+  // One-time at load: refresh the 365-day chart history through the CORS relay
+  // chain (tgju's profile/geram18 page). Silent on failure (baked history stays).
   try{
-    let h=null;
-    const onLocal = location.protocol==="http:" && (location.hostname==="localhost"||location.hostname==="127.0.0.1");
-    if(onLocal){
-      const r=await fetch("/tgju-history",{cache:"no-store"});
-      if(r.ok){const j=await r.json(); h=(j&&j.history)||null}
-    } else {
-      h=parseHistoryJS(await tgjuFetch("https://www.tgju.org/profile/geram18"));
-    }
+    let h=parseHistoryJS(await tgjuFetch("https://www.tgju.org/profile/geram18"));
     if(h&&h.length>=30){
       const today=Date.now();
       state.data={...state.data, history:h.map((p,i)=>[today-(h.length-1-i)*86400000,p])};
@@ -996,7 +979,7 @@ function applyLive(snap){
   persistData();
 }
 function flash(msg,ms){const b=document.getElementById("banner");b.style.display="block";b.textContent=msg;clearTimeout(b._t);b._t=setTimeout(()=>{b.style.display=state.data.source==="fixture"?"block":"none";b.textContent=state.data.source==="fixture"?t("price.demo"):""},ms||2000)}
-function flashErr(){flash(state.lang==="fa"?(location.protocol==="file:"?"اتصال به tgju از مرورگر برقرار نشد — واسطه‌هایِ عمومی فیلتر/قطع شدند. راهِ مطمئن: فایلِ start.bat رو اجرا کن (سرورِ محلی، مستقیم از tgju، بدون واسطه)":"سرورِ محلی به tgju وصل نشد — curl_cffi نصب نیست؟ تو ترمینال: pip install curl_cffi"):"Can't reach tgju — run start.bat (local server, reads tgju directly)",5000)}
+function flashErr(){flash(state.lang==="fa"?"اتصال به tgju برقرار نشد — واسطه‌هایِ عمومی فیلتر/قطع/پرشده‌اند. راهِ مطمئن: در بخشِ «تنظیمات» آدرسِ Workerِ شخصیِ خودت رو بذار (رایگان، ساختِ ۲ دقیقه‌ای).":"Can't reach tgju — public relays are down/filtered. Reliable fix: set a personal Cloudflare Worker URL in Settings.",5000)}
 function toLatin(s){const m={'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};return [...s].map(c=>m[c]||c).join("")}
 
 // ---------- init ----------
