@@ -751,7 +751,7 @@ function renderSettings(){
   const rs=document.getElementById("refreshSeg");
   rs.innerHTML=ro.map(([v,l])=>`<div class="seg ${state.refresh===v?"on":""}" data-v="${v}">${t(l)}</div>`).join("");
   rs.querySelectorAll(".seg").forEach(s=>s.onclick=()=>{state.refresh=+s.dataset.v;saveSettings();renderSettings()});
-  const pi=document.getElementById("proxyInput"); if(pi){pi.value=state.proxyUrl||""; pi.onchange=()=>{let v=pi.value.trim(); if(v&&!/^https?:\/\//i.test(v))v="https://"+v; state.proxyUrl=v; pi.value=v; saveSettings(); renderLiveBadge()}}
+  const pi=document.getElementById("proxyInput"); if(pi){pi.value=state.proxyUrl||""; pi.onchange=()=>{let v=pi.value.trim(); if(v&&!/^https?:\/\//i.test(v))v="https://"+v; state.proxyUrl=v; pi.value=v; saveSettings(); renderLiveBadge(); fetchLive(false)}}
   document.querySelector(".reset").onclick=()=>{state.cfg={...DEFAULTS};saveSettings();render()};
   document.getElementById("defaultsNote").textContent=`defaults: rsi ${DEFAULTS.rsiBuy}/${DEFAULTS.rsiSell}, score ${DEFAULTS.buyScore}/${DEFAULTS.sellScore}`;
 }
@@ -823,8 +823,9 @@ let _fetching=false,_silent=false,_lastLiveOK=false;
 // silent=true: auto refresh (on open / periodic interval) — no spinner, no
 // banners, just updates price+date in place. silent=false: a manual button
 // tap, which shows the spin and (only on failure) the error banner.
+let _fetchGen=0;
 function fetchLive(silent){
-  if(_fetching)return; _fetching=true; _silent=!!silent;
+  const gen=++_fetchGen; _fetching=true; _silent=!!silent;
   // "آخرین بروزرسانی" = the moment WE performed the refresh. Stamp it now, on
   // every attempt — whether the fetch later succeeds, fails, the price is
   // unchanged, or the site time is unchanged — then persist + redraw at once.
@@ -833,7 +834,7 @@ function fetchLive(silent){
   if(window.Android&&typeof Android.fetchTgju==="function"){
     Android.fetchTgju();
     clearTimeout(window.__tgjuGuard);
-    window.__tgjuGuard=setTimeout(()=>{if(_fetching){if(btn&&!_silent)btn.classList.remove("spin");_fetching=false;if(!_silent)flashErr(false)}},16000);
+    window.__tgjuGuard=setTimeout(()=>{if(gen===_fetchGen){if(btn&&!_silent)btn.classList.remove("spin");_fetching=false;if(!_silent)flashErr(false)}},16000);
     return;                       // spinner + _fetching cleared in __tgjuCb
   }
   // Browser path — NO PHP, NO ratio, NO fabricated price. tgju sends no ACAO
@@ -842,11 +843,14 @@ function fetchLive(silent){
   // tries each in turn + uses the first that returns real tgju HTML). For a
   // RELIABLE connection, set a personal Cloudflare Worker URL in Settings
   // (state.proxyUrl is tried first). On failure: keep last price (stale) + note.
+  // gen lets a later fetchLive (e.g. user just pasted a Worker URL) SUPERSEDE an
+  // in-flight one — the old fetch's result is ignored, the new one applies.
   fetchLiveViaWorker().then(snap=>{
+    if(gen!==_fetchGen)return;            // superseded by a newer fetchLive
     _fetching=false;
     if(snap&&snap.livePrice>0){applyLive(snap);render()}
     else{_lastLiveOK=false;renderPrice();if(!_silent)flashErr(true)}
-  }).catch(()=>{_fetching=false;_lastLiveOK=false;renderPrice();if(!_silent)flashErr(true)}).finally(()=>{if(btn&&!_silent)btn.classList.remove("spin")});
+  }).catch(()=>{if(gen!==_fetchGen)return;_fetching=false;_lastLiveOK=false;renderPrice();if(!_silent)flashErr(true)}).finally(()=>{if(gen===_fetchGen&&btn&&!_silent)btn.classList.remove("spin")});
 }
 window.__tgjuCb=function(snap){
   clearTimeout(window.__tgjuGuard);
