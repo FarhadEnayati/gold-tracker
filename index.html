@@ -410,6 +410,8 @@ function fmt(n,d=0){d=d||0;if(n==null||!isFinite(Number(n)))return"—";const s=
 // time (HH:MM:SS) — for the "last update" line; shows seconds so each 30s poll
 // is visibly ticking even when the price value is momentarily unchanged.
 function fmtTime(ms){if(!ms)return"—";const d=new Date(ms);const h=String(d.getHours()).padStart(2,"0");const m=String(d.getMinutes()).padStart(2,"0");const s=String(d.getSeconds()).padStart(2,"0");return state.lang==="fa"?faDigits(h+":"+m+":"+s):h+":"+m+":"+s}
+// HH:MM (no seconds) — for the "last update" line under the price-change %.
+function fmtHM(ms){if(!ms)return"—";const d=new Date(ms);if(isNaN(d.getTime()))return"—";const hh=String(d.getHours()).padStart(2,"0"),mm=String(d.getMinutes()).padStart(2,"0");return state.lang==="fa"?faDigits(hh+":"+mm):hh+":"+mm}
 // source quote time (HH:MM:SS) — the gold-api updatedAt; advances every ~30s
 // gold-api refresh, proving the page reads fresh data each poll.
 function fmtSiteTime(s){if(!s)return"—";const m=String(s).match(/([۰-۹0-9]+):([۰-۹0-9]+)(?::([۰-۹0-9]+))?/);if(!m)return"—";const hh=toLatin(m[1]).padStart(2,"0"),mm=toLatin(m[2]).padStart(2,"0"),ss=m[3]?":"+toLatin(m[3]).padStart(2,"0"):"";return state.lang==="fa"?faDigits(hh+":"+mm+ss):hh+":"+mm+ss}
@@ -485,14 +487,15 @@ function renderBanner(){
 function renderPrice(){
   const live=state.data.live; const up=(live?.changePercent||0)>=0; const cc=up?"var(--green)":"var(--red)";
   const liveTgju = _lastLiveOK;
-  // No source / "قیمت دقیق" / update-time strip (removed on request). The price
-  // itself signals freshness: gray when stale (no live fetch yet / last fetch
-  // failed), normal cyan when fresh.
+  // The price itself signals freshness: gray when stale (no live fetch yet /
+  // last fetch failed), normal cyan when fresh. The "last update" line under
+  // the change % shows HH:MM of the last successful live refresh.
   document.getElementById("priceCard").innerHTML=`
    <div class="row"><span class="title">${t("price.title")}</span><span class="unit">${t("price.rials")}</span></div>
    <div class="price"${liveTgju?"":' style="color:var(--dim)"'}>${live?fmt(live.price):"—"}</div>
    <div class="fetchRow" id="fetchRow"><span class="fetchTxt">${state.lang==="fa"?"در حال به‌روزرسانی":"Updating"}</span><span class="fd" id="fetchDots"></span></div>
    <div class="row"><span class="change" style="color:${cc}">${live?(up?"▲":"▼")+" "+fmt(Math.abs(live.changePercent),2)+"%":"—"}</span></div>
+   <div class="updated">${t("price.lastUpdate")}: ${fmtHM(state.lastSuccess)}</div>
    <div class="divider"></div>
    <div class="stats">
      <div class="stat"><div class="l">${state.lang==="fa"?"کمترین":"Low"}</div><div class="v" style="color:var(--red)">${live?fmt(live.low):"—"}</div></div>
