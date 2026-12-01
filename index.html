@@ -226,6 +226,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   <section id="chart">
     <div class="secTitle" data-i="chart.title"></div>
     <div class="rangeRow" id="rangeRow"></div>
+    <div class="segRow" id="indToggle" style="margin-bottom:10px"></div>
     <div class="card" style="padding:6px"><canvas id="chartCanvas" width="600" height="280"></canvas></div>
     <div class="legend" id="legend"></div>
     <div class="summary" id="chartSummary"></div>
@@ -244,7 +245,6 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   </section>
 
   <section id="settings">
-    <div class="setcard"><h3 data-i="settings.language"></h3><div class="segRow" id="langSeg"></div></div>
     <div class="setcard"><h3 data-i="settings.thresholds"></h3>
       <div id="thrRows"></div>
     </div>
@@ -294,10 +294,10 @@ const I18N = {
   "dash.marketState":"Market state","dash.trend":"Trend","dash.momentum":"Momentum","dash.volatility":"Volatility","dash.performance":"Performance","dash.range365":"365-day range","dash.day":"1D","dash.week":"1W","dash.month":"1M","dash.q":"90D","dash.y":"365D",
   "chart.title":"Price chart","chart.hint":"Pinch to zoom · drag to pan","chart.range.30":"30D","chart.range.60":"60D","chart.range.90":"90D","chart.range.120":"120D",
   "chart.legend.price":"Price","chart.legend.ema20":"EMA20","chart.legend.ema50":"EMA50","chart.legend.boll":"Bollinger",
-  "chart.legend.tenkan":"Tenkan (9)","chart.legend.kijun":"Kijun (26)","chart.legend.kumo":"Kumo cloud","chart.legend.chikou":"Chikou (−26)","chart.future":"future",
+  "chart.legend.tenkan":"Tenkan (9)","chart.legend.kijun":"Kijun (26)","chart.legend.kumo":"Kumo cloud","chart.legend.chikou":"Chikou (−26)","chart.future":"future","chart.indIchimoku":"Ichimoku","chart.indBollinger":"Bollinger",
   "settings.title":"Settings","settings.language":"Language","settings.lang.fa":"فارسی","settings.lang.en":"English",
   "settings.thresholds":"Signal thresholds","settings.rsiBuy":"RSI buy (oversold)","settings.rsiSell":"RSI sell (overbought)",
-  "settings.buyScore":"Buy score","settings.sellScore":"Sell score","settings.refresh":"Auto-refresh (seconds)","settings.refresh.off":"Off","settings.liveData":"Live data","settings.liveDataHint":"Price is read from tgju.org via free public CORS relays (unreliable — they fail often). For a RELIABLE connection, deploy the personal Worker (tgju-worker.js — free, 2 min) and paste its URL below; it's tried first.","status.live":"LIVE","status.cached":"CACHED","status.offline":"OFFLINE",
+  "settings.buyScore":"Buy score","settings.sellScore":"Sell score","settings.refresh":"Auto-refresh (seconds)","settings.refresh.off":"Off","settings.liveData":"Live data","settings.liveDataHint":"Price is read from tgju.org via free public CORS relays (unreliable — they fail often). For a RELIABLE connection, build your own Worker on www.cloudflare.com and paste its URL below.","status.live":"LIVE","status.cached":"CACHED","status.offline":"OFFLINE",
   "settings.source":"Data source","settings.about":"About",
   "settings.aboutText":"GoldTracker scrapes tgju.org for the 18-karat gram gold price and 365-day history, then computes RSI, Stochastic, MACD, Bollinger Bands, CCI, ADX/DI, ATR and EMA (20/50/200, golden/death cross) to produce a weighted buy/sell signal.",
   "settings.reset":"Reset to defaults","price.demo":"Demo data","price.updated":"Updated",
@@ -319,10 +319,10 @@ const I18N = {
   "dash.marketState":"وضعیت بازار","dash.trend":"روند","dash.momentum":"تکانه","dash.volatility":"نوسان","dash.performance":"عملکرد","dash.range365":"بازه‌ی ۳۶۵ روزه","dash.day":"۱ روز","dash.week":"۱ هفته","dash.month":"۱ ماه","dash.q":"۹۰ روز","dash.y":"۳۶۵ روز",
   "chart.title":"نمودار قیمت","chart.hint":"با دو انگشت زوم کن · برای جابجایی بکش","chart.range.30":"۳۰ روز","chart.range.60":"۶۰ روز","chart.range.90":"۹۰ روز","chart.range.120":"۱۲۰ روز",
   "chart.legend.price":"قیمت","chart.legend.ema20":"EMA۲۰","chart.legend.ema50":"EMA۵۰","chart.legend.boll":"بولینگر",
-  "chart.legend.tenkan":"تنکان (۹)","chart.legend.kijun":"کیجون (۲۶)","chart.legend.kumo":"ابر کومو","chart.legend.chikou":"چیکو (−۲۶)","chart.future":"آینده",
+  "chart.legend.tenkan":"تنکان (۹)","chart.legend.kijun":"کیجون (۲۶)","chart.legend.kumo":"ابر کومو","chart.legend.chikou":"چیکو (−۲۶)","chart.future":"آینده","chart.indIchimoku":"ایچیموکو","chart.indBollinger":"بولینگر",
   "settings.title":"تنظیمات","settings.language":"زبان","settings.lang.fa":"فارسی","settings.lang.en":"English",
   "settings.thresholds":"آستانه‌های سیگنال","settings.rsiBuy":"آستانه خرید RSI","settings.rsiSell":"آستانه فروش RSI",
-  "settings.buyScore":"امتیاز خرید","settings.sellScore":"امتیاز فروش","settings.refresh":"به‌روزرسانی خودکار","settings.refresh.off":"خاموش","settings.liveData":"داده‌ی زنده","settings.liveDataHint":"قیمت از tgju.org از طریقِ واسطه‌هایِ عمومیِ رایگان خونده می‌شه (ناپایدار — زیاد قطع می‌کنن). برای اتصالِ مطمئن، Workerِ شخصیِ tgju-worker.js رو بساز (رایگان، ۲ دقیقه) و آدرسش رو پایین بذار — اول از اون خونده می‌شه.","status.live":"زنده","status.cached":"ذخیره‌شده","status.offline":"آفلاین",
+  "settings.buyScore":"امتیاز خرید","settings.sellScore":"امتیاز فروش","settings.refresh":"به‌روزرسانی خودکار","settings.refresh.off":"خاموش","settings.liveData":"داده‌ی زنده","settings.liveDataHint":"قیمت از tgju.org از طریقِ واسطه‌هایِ عمومیِ رایگان خونده می‌شه (ناپایدار — زیاد قطع می‌کنن). برای اتصالِ مطمئن، Workerِ شخصیِ خودت رو از سایت www.cloudflare.com بساز","status.live":"زنده","status.cached":"ذخیره‌شده","status.offline":"آفلاین",
   "settings.source":"منبع داده","settings.about":"درباره برنامه",
   "settings.aboutText":"GoldTracker داده‌ی قیمت طلای ۱۸ عیار و تاریخچه‌ی ۳۶۵ روزه را از tgju.org می‌خواند و با RSI، استوکاستیک، MACD، باندهای بولینگر، CCI، ADX/DI، ATR و EMA (۲۰/۵۰/۲۰۰ و تقاطع طلایی/مرگ)، یک سیگنال وزن‌دار خرید/فروش می‌سازد.",
   "settings.reset":"بازنشانی به پیش‌فرض","price.demo":"داده نمایشی","price.updated":"به‌روزرسانی",
@@ -417,7 +417,7 @@ const DEFAULTS={rsiBuy:30,rsiSell:70,buyScore:60,sellScore:-60,_v:CFG_VERSION};
 
 // ---------- state ----------
 const CUR_VER="4.1";
-const state={lang:"fa", tab:"dashboard", cfg:{...DEFAULTS}, range:90, refresh:30, proxyUrl:"", ver:CUR_VER, data:DATA, lastUpdate: Date.parse(DATA.fetched_at)||Date.now(), lastSuccess:0};
+const state={lang:"fa", tab:"dashboard", cfg:{...DEFAULTS}, range:90, refresh:30, proxyUrl:"https://plain-pine-6c41.enayati-farhad.workers.dev/", indicator:"ichimoku", ver:CUR_VER, data:DATA, lastUpdate: Date.parse(DATA.fetched_at)||Date.now(), lastSuccess:0};
 loadSettings();
 
 // Normalize a persisted history into [ts, finite price>0] pairs. Older builds
@@ -437,7 +437,7 @@ function sanitizeHist(h){
   return out.length>=30?out:null;
 }
 function loadSettings(){
-  try{const s=JSON.parse(localStorage.getItem("goldtracker")||"{}");if(s.lang)state.lang=s.lang;if(s.range)state.range=s.range;if(s.proxyUrl!=null)state.proxyUrl=s.proxyUrl;if(s.ver===CUR_VER&&s.refresh!=null)state.refresh=s.refresh;
+  try{const s=JSON.parse(localStorage.getItem("goldtracker")||"{}");if(s.range)state.range=s.range;if(s.proxyUrl)state.proxyUrl=s.proxyUrl;if(s.indicator)state.indicator=s.indicator;if(s.ver===CUR_VER&&s.refresh!=null)state.refresh=s.refresh;
     // cfg migration: if the saved thresholds came from an older scoring model
     // (no matching _v), reset to the current defaults so the new weights/thresholds apply.
     state.cfg=(s.cfg&&s.cfg._v===CFG_VERSION)?{...DEFAULTS,...s.cfg}:{...DEFAULTS};
@@ -452,7 +452,7 @@ function loadSettings(){
     else{state.data={...DATA,history:DATA.history.map(c=>[c[0],c[1]])};try{localStorage.removeItem("goldtracker_data")}catch(e){}}
   }catch(e){state.data={...DATA,history:DATA.history.map(c=>[c[0],c[1]])}}
 }
-function saveSettings(){localStorage.setItem("goldtracker",JSON.stringify({lang:state.lang,cfg:state.cfg,range:state.range,refresh:state.refresh,proxyUrl:state.proxyUrl,ver:CUR_VER}));pushConfigToNative()}
+function saveSettings(){localStorage.setItem("goldtracker",JSON.stringify({cfg:state.cfg,range:state.range,refresh:state.refresh,proxyUrl:state.proxyUrl,indicator:state.indicator,ver:CUR_VER}));pushConfigToNative()}
 // persist the last live snapshot so the next open shows it instantly instead of the stale fixture
 function persistData(){try{const d=state.data;localStorage.setItem("goldtracker_data",JSON.stringify({source:d.source,live:d.live,history:d.history,lastUpdate:state.lastUpdate,lastSuccess:state.lastSuccess}))}catch(e){}}
 function pushConfigToNative(){try{if(window.Android&&Android.setSignalConfig){Android.setSignalConfig(state.cfg.rsiBuy|0,state.cfg.rsiSell|0,state.cfg.buyScore|0,state.cfg.sellScore|0)}}catch(e){}}
@@ -469,7 +469,7 @@ function render(){
   const sig=vals.length>=30?buildSignal(vals,state.cfg):null;
   renderHeader();renderBanner();renderPrice(sig);renderBadge(sig);
   renderMarketState(sig);renderPerf();renderRange365();
-  renderChartHint();renderChart();renderLegend(sig);renderChartSummary(sig);
+  renderChartHint();renderIndToggle();renderChart();renderLegend(sig);renderChartSummary(sig);
   renderSignals(sig);renderSettings();renderNotif();renderTabs();renderSrc();renderLiveBadge();
 }
 
@@ -482,23 +482,19 @@ function renderBanner(){
 function renderPrice(){
   const live=state.data.live; const up=(live?.changePercent||0)>=0; const cc=up?"var(--green)":"var(--red)";
   const liveTgju = _lastLiveOK;
-  const strip = liveTgju
-    ? `منبع: <b style="color:#39ff7a">tgju.org</b> (قیمت <b style="color:#39ff7a">دقیق</b>) · به‌روزرسانی: <b style="color:var(--cyan)">${fmtSiteTime(live&&live.dateFa)}</b>`
-    : _fetching
-      ? `منبع: tgju.org — <b style="color:var(--dim)">در حال اتصال…</b>`
-      : `منبع: tgju.org — <b style="color:var(--red)">اتصال برقرار نشد</b> · <b style="color:#f5c451">واسطه‌هایِ عمومی قطع‌اند — در «تنظیمات» یه Workerِ شخصی بذار</b>`;
+  // No source / "قیمت دقیق" / update-time strip (removed on request). The price
+  // itself signals freshness: gray when stale (no live fetch yet / last fetch
+  // failed), normal cyan when fresh.
   document.getElementById("priceCard").innerHTML=`
    <div class="row"><span class="title">${t("price.title")}</span><span class="unit">${t("price.rials")}</span></div>
-   <div class="price">${live?fmt(live.price):"—"}${liveTgju?"":' <span style="font-size:.45em;color:var(--red);vertical-align:middle;font-weight:600">(قدیمی)</span>'}</div>
+   <div class="price"${liveTgju?"":' style="color:var(--dim)"'}>${live?fmt(live.price):"—"}</div>
    <div class="row"><span class="change" style="color:${cc}">${live?(up?"▲":"▼")+" "+fmt(Math.abs(live.changePercent),2)+"%":"—"}</span></div>
-   <div class="row"><span class="updated">${t("price.lastUpdate")} : ${fmtTime(state.lastUpdate)}</span></div>
    <div class="divider"></div>
    <div class="stats">
-     <div class="stat"><div class="l">${t("ind.bollLower").length?state.lang==="fa"?"کمترین":"Low":"Low"}</div><div class="v" style="color:var(--red)">${live?fmt(live.low):"—"}</div></div>
+     <div class="stat"><div class="l">${state.lang==="fa"?"کمترین":"Low"}</div><div class="v" style="color:var(--red)">${live?fmt(live.low):"—"}</div></div>
      <div class="stat"><div class="l">${state.lang==="fa"?"بیشترین":"High"}</div><div class="v" style="color:var(--green)">${live?fmt(live.high):"—"}</div></div>
      <div class="stat"><div class="l">${t("price.date")}</div><div class="v" style="color:var(--cyan)">${fmtSiteTime(live&&live.dateFa)}</div></div>
-   </div>
-   <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);font-size:.72rem;color:#8b95a8;text-align:center;line-height:1.7">${strip}</div>`;
+   </div>`;
 }
 function renderBadge(sig){
   const el=document.getElementById("badge"); const sl=document.getElementById("scoreLine");
@@ -586,6 +582,11 @@ function chartCache(){
     bollF:bollSeries(fullVals),ichi:ichimokuSeries(fullVals)};
   state._cc=cc; return cc;
 }
+function renderIndToggle(){
+  const el=document.getElementById("indToggle"); if(!el)return;
+  el.innerHTML=[["ichimoku","chart.indIchimoku"],["bollinger","chart.indBollinger"]].map(([k,lbl])=>`<div class="seg ${state.indicator===k?"on":""}" data-ind="${k}">${t(lbl)}</div>`).join("");
+  el.querySelectorAll(".seg").forEach(s=>s.onclick=()=>{state.indicator=s.dataset.ind;saveSettings();renderIndToggle();renderChart();renderLegend()});
+}
 function renderChartHint(){
   const row=document.getElementById("rangeRow"); if(!row)return;
   clampView();
@@ -645,21 +646,24 @@ function renderChart(){
   // the future region is filled with real candles, so nothing gets shaded/erased.
   const xNow=X(lastData);
   if(todaySlot<M-1){ctx.fillStyle="rgba(255,255,255,.025)";ctx.fillRect(xNow,padT,W-padR-xNow,ih)}
-  // Ichimoku Kumo cloud — two-colour vertical strips (green bullish / red bearish)
-  for(let s=0;s<M;s++){const a=spanA[s],b=spanB[s];if(a==null||b==null)continue;const ya=Y(a),yb=Y(b);
-    ctx.fillStyle=a>=b?"rgba(57,255,122,.16)":"rgba(255,77,109,.16)";
-    ctx.fillRect(X(s)-step/2,Math.min(ya,yb),step+1.2,Math.abs(ya-yb))}
   const drawLine=(arr,color,w,dash)=>{ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=w;if(dash)ctx.setLineDash(dash);let st=false;for(let i=0;i<arr.length;i++){const v=arr[i];if(v==null){st=false;continue}const x=X(i),y=Y(v);if(!st){ctx.moveTo(x,y);st=true}else ctx.lineTo(x,y)}ctx.stroke();ctx.setLineDash([])};
-  drawLine(spanB,"rgba(255,77,109,.5)",1);drawLine(spanA,"rgba(57,255,122,.55)",1);
-  // bollinger band fill + lines (extend across all slots with data)
-  let firstU=-1;for(let i=0;i<M;i++)if(bu[i]!=null){firstU=i;break}
-  if(firstU>=0){ctx.beginPath();ctx.fillStyle="rgba(77,139,255,.09)";ctx.moveTo(X(firstU),Y(bu[firstU]));for(let i=firstU+1;i<M;i++)if(bu[i]!=null)ctx.lineTo(X(i),Y(bu[i]));for(let i=M-1;i>=firstU;i--)if(bl[i]!=null)ctx.lineTo(X(i),Y(bl[i]));ctx.closePath();ctx.fill()}
-  drawLine(bu,"rgba(77,139,255,.4)",1);drawLine(bl,"rgba(77,139,255,.4)",1);drawLine(bm,"rgba(77,139,255,.5)",1,[4,4]);
+  if(state.indicator==="ichimoku"){
+    // Ichimoku Kumo cloud — two-colour vertical strips (green bullish / red bearish)
+    for(let s=0;s<M;s++){const a=spanA[s],b=spanB[s];if(a==null||b==null)continue;const ya=Y(a),yb=Y(b);
+      ctx.fillStyle=a>=b?"rgba(57,255,122,.16)":"rgba(255,77,109,.16)";
+      ctx.fillRect(X(s)-step/2,Math.min(ya,yb),step+1.2,Math.abs(ya-yb))}
+    drawLine(spanB,"rgba(255,77,109,.5)",1);drawLine(spanA,"rgba(57,255,122,.55)",1);
+  }else{
+    // bollinger band fill + lines (extend across all slots with data)
+    let firstU=-1;for(let i=0;i<M;i++)if(bu[i]!=null){firstU=i;break}
+    if(firstU>=0){ctx.beginPath();ctx.fillStyle="rgba(77,139,255,.09)";ctx.moveTo(X(firstU),Y(bu[firstU]));for(let i=firstU+1;i<M;i++)if(bu[i]!=null)ctx.lineTo(X(i),Y(bu[i]));for(let i=M-1;i>=firstU;i--)if(bl[i]!=null)ctx.lineTo(X(i),Y(bl[i]));ctx.closePath();ctx.fill()}
+    drawLine(bu,"rgba(77,139,255,.4)",1);drawLine(bl,"rgba(77,139,255,.4)",1);drawLine(bm,"rgba(77,139,255,.5)",1,[4,4]);
+  }
   // price area fill (closes at the last real candle, not the old R-1 edge)
   const grad=ctx.createLinearGradient(0,padT,0,padT+ih);grad.addColorStop(0,"rgba(34,227,212,.22)");grad.addColorStop(1,"rgba(34,227,212,0)");
   let firstP=-1;for(let i=0;i<M;i++){if(price[i]!=null){firstP=i;break}}if(firstP>=0){ctx.beginPath();ctx.fillStyle=grad;ctx.moveTo(X(firstP),Y(price[firstP]));for(let i=firstP+1;i<M;i++)if(price[i]!=null)ctx.lineTo(X(i),Y(price[i]));ctx.lineTo(X(lastData),padT+ih);ctx.lineTo(X(firstP),padT+ih);ctx.closePath();ctx.fill()}
-  // Ichimoku lines + EMA + price
-  drawLine(kijun,"#5b8def",1.4);drawLine(tenkan,"#ff8a5b",1.4);drawLine(chikou,"rgba(34,227,212,.45)",1,[2,3]);
+  // indicator lines + EMA + price (Ichimoku lines only in ichimoku mode; EMA/price always)
+  if(state.indicator==="ichimoku"){drawLine(kijun,"#5b8def",1.4);drawLine(tenkan,"#ff8a5b",1.4);drawLine(chikou,"rgba(34,227,212,.45)",1,[2,3])}
   drawLine(e50,"#a06bff",1.5);drawLine(e20,"#ffd23f",1.5);drawLine(price,"#22e3d4",2);
   // "now" divider on top — only when today is actually in view (panned far left
   // pushes today off-screen right, in which case no divider is drawn)
@@ -676,16 +680,20 @@ function renderLegend(sig){
   const tk=ichi.tenkan[li],kj=ichi.kijun[li],sA=ichi.spanA[li],sB=ichi.spanB[li];
   const kumoColor=(sA!=null&&sB!=null)?(sA>=sB?"#39ff7a":"#ff4d6d"):"#888";
   const kumoTxt=(sA!=null&&sB!=null)?(sA>=sB?(state.lang==="fa"?"صعودی":"bullish"):(state.lang==="fa"?"نزولی":"bearish")):"—";
-  document.getElementById("legend").innerHTML=[
+  const rows=[
    ["#22e3d4",t("chart.legend.price")+" · "+fmt(full[li]||0)],
    ["#ffd23f",t("chart.legend.ema20")+" · "+(e20?fmt(e20,0):"—")],
    ["#a06bff",t("chart.legend.ema50")+" · "+(e50?fmt(e50,0):"—")],
-   ["#4d8bff",t("chart.legend.boll")+" · "+(b.lower?fmt(b.lower,0):"—")+" / "+(b.upper?fmt(b.upper,0):"—")],
-   ["#ff8a5b",t("chart.legend.tenkan")+" · "+(tk?fmt(tk,0):"—")],
-   ["#5b8def",t("chart.legend.kijun")+" · "+(kj?fmt(kj,0):"—")],
-   [kumoColor,t("chart.legend.kumo")+" · "+kumoTxt],
-   ["rgba(34,227,212,.7)",t("chart.legend.chikou")],
-  ].map(([c,l])=>`<div class="lg"><span class="sw" style="background:${c}"></span>${l}</div>`).join("");
+  ];
+  if(state.indicator==="bollinger"){
+    rows.push(["#4d8bff",t("chart.legend.boll")+" · "+(b.lower?fmt(b.lower,0):"—")+" / "+(b.upper?fmt(b.upper,0):"—")]);
+  }else{
+    rows.push(["#ff8a5b",t("chart.legend.tenkan")+" · "+(tk?fmt(tk,0):"—")]);
+    rows.push(["#5b8def",t("chart.legend.kijun")+" · "+(kj?fmt(kj,0):"—")]);
+    rows.push([kumoColor,t("chart.legend.kumo")+" · "+kumoTxt]);
+    rows.push(["rgba(34,227,212,.7)",t("chart.legend.chikou")]);
+  }
+  document.getElementById("legend").innerHTML=rows.map(([c,l])=>`<div class="lg"><span class="sw" style="background:${c}"></span>${l}</div>`).join("");
 }
 function renderChartSummary(sig){
   if(!sig){document.getElementById("chartSummary").innerHTML="";return}
@@ -741,13 +749,11 @@ function renderSignals(sig){
 
 // ---------- settings ----------
 function renderSettings(){
-  const ls=document.getElementById("langSeg");
-  ls.innerHTML=[["fa","settings.lang.fa"],["en","settings.lang.en"]].map(([l,k])=>`<div class="seg ${state.lang===l?"on":""}" data-l="${l}">${t(k)}</div>`).join("");
-  ls.querySelectorAll(".seg").forEach(s=>s.onclick=()=>{state.lang=s.dataset.l;saveSettings();applyLang()});
+  // language selector removed — Persian is fixed (state.lang="fa", not loaded/saved).
   const thr=[[t("settings.rsiBuy"),"rsiBuy",1,5,45],[t("settings.rsiSell"),"rsiSell",1,55,95],[t("settings.buyScore"),"buyScore",5,5,100],[t("settings.sellScore"),"sellScore",5,-100,-5]];
   document.getElementById("thrRows").innerHTML=thr.map(([l,k,st,mn,mx])=>`<div class="stepRow"><span class="lab">${l}</span><div class="step"><button class="btn" data-act="dec" data-k="${k}" data-st="${st}" data-mn="${mn}">−</button><span class="sv" id="sv_${k}">${state.cfg[k]}</span><button class="btn" data-act="inc" data-k="${k}" data-st="${st}" data-mx="${mx}">+</button></div></div>`).join("");
   document.getElementById("thrRows").querySelectorAll(".btn").forEach(b=>b.onclick=()=>{const k=b.dataset.k,st=+b.dataset.st;if(b.dataset.act==="dec"){state.cfg[k]=Math.max(+b.dataset.mn,state.cfg[k]-st)}else{state.cfg[k]=Math.min(+b.dataset.mx,state.cfg[k]+st)}saveSettings();document.getElementById("sv_"+k).textContent=state.cfg[k];render()});
-  const ro=[[0,"settings.refresh.off"],[15,"15s"],[30,"30s"],[60,"60s"],[120,"120s"],[300,"300s"]];
+  const ro=[[0,"settings.refresh.off"],[30,"۳۰ ثانیه"],[60,"۶۰ ثانیه"],[300,"۳۰۰ ثانیه"],[600,"۶۰۰ ثانیه"]];
   const rs=document.getElementById("refreshSeg");
   rs.innerHTML=ro.map(([v,l])=>`<div class="seg ${state.refresh===v?"on":""}" data-v="${v}">${t(l)}</div>`).join("");
   rs.querySelectorAll(".seg").forEach(s=>s.onclick=()=>{state.refresh=+s.dataset.v;saveSettings();renderSettings()});
@@ -974,12 +980,19 @@ function applyLive(snap){
   _lastLiveOK=true;
   const price=snap.livePrice,chg=snap.changePercent||0,low=snap.low||0,high=snap.high||0;
   let hist=state.data.history;
+  // Adopt a fresh DAILY history ONLY when snap provides one (fetchHistoryOnce).
+  // Do NOT overwrite the last daily close with the intraday live price — that
+  // made the signal score jitter every poll AND differ across devices (one had
+  // fresh history, another the baked fallback, plus the live price mutated the
+  // last point differently each poll). The live price lives in state.data.live
+  // (shown on the dashboard); the signal is computed from the stable daily
+  // closes -> deterministic + identical on every device for the same day.
   if(Array.isArray(snap.history)&&snap.history.length>=30){
     const today=Date.now();
-    hist=snap.history.map((p,i)=>[today-(snap.history.length-1-i)*86400000,p]);  // ts unused by renderers; daily spacing
-  }else if(hist&&hist.length){hist=hist.slice();hist[hist.length-1]=[hist[hist.length-1][0],price]}
+    hist=snap.history.map((p,i)=>[today-(snap.history.length-1-i)*86400000,p]);
+  }
   state.data={...state.data,source:"live",live:{...(state.data.live||{}),price,changePercent:chg,low,high,dateFa:snap.dateFa||((state.data.live&&state.data.live.dateFa)||"")},history:hist};
-  state.lastSuccess=Date.now();  // honest "last good fetch" for the LIVE/CACHED badge (lastUpdate is the attempt time)
+  state.lastSuccess=Date.now();
   persistData();
 }
 function flash(msg,ms){const b=document.getElementById("banner");b.style.display="block";b.textContent=msg;clearTimeout(b._t);b._t=setTimeout(()=>{b.style.display=state.data.source==="fixture"?"block":"none";b.textContent=state.data.source==="fixture"?t("price.demo"):""},ms||2000)}
@@ -992,7 +1005,7 @@ pushConfigToNative();
 setTab("dashboard");
 fetchLive(true);                 // auto-refresh on open: read tgju's geram18 directly (silent)
 fetchHistoryOnce();              // one-shot: refresh the 365-day chart history from tgju (best-effort, silent)
-if(state.refresh>0){setInterval(()=>{fetchLive(true)},state.refresh*1000)}
+if(state.refresh>0){setInterval(()=>{const h=new Date().getHours();if(h>=11&&h<21)fetchLive(true)},state.refresh*1000)}
 // tick the LIVE/CACHED badge age every second so the user can SEE the page is live
 setInterval(()=>{renderLiveBadge();const el=document.getElementById("srcStatus");if(el)renderSrc()},1000);
 window.addEventListener("resize",()=>{renderChart()})
