@@ -330,7 +330,7 @@ const I18N = {
   "chart.legend.tenkan":"تنکان (۹)","chart.legend.kijun":"کیجون (۲۶)","chart.legend.kumo":"ابر کومو","chart.legend.chikou":"چیکو (−۲۶)","chart.future":"آینده","chart.indIchimoku":"ایچیموکو","chart.indBollinger":"بولینگر",
   "settings.title":"تنظیمات","settings.language":"زبان","settings.lang.fa":"فارسی","settings.lang.en":"English",
   "settings.thresholds":"آستانه‌های سیگنال","settings.rsiBuy":"آستانه خرید RSI","settings.rsiSell":"آستانه فروش RSI",
-  "settings.buyScore":"امتیاز خرید","settings.sellScore":"امتیاز فروش","settings.refresh":"به‌روزرسانی خودکار","settings.refresh.off":"خاموش","settings.liveData":"داده‌ی زنده","settings.liveDataHint":"قیمت از tgju.org از طریقِ واسطه‌هایِ عمومیِ رایگان خونده می‌شه (ناپایدار — زیاد قطع می‌کنن). برای اتصالِ مطمئن، Workerِ شخصیِ خودت رو از سایت www.cloudflare.com بساز","status.live":"زنده","status.cached":"ذخیره‌شده","status.offline":"آفلاین",
+  "settings.buyScore":"امتیاز خرید","settings.sellScore":"امتیاز فروش","settings.refresh":"به‌روزرسانی خودکار","settings.refresh.off":"خاموش","settings.liveData":"داده‌ی زنده","settings.liveDataHint":"قیمت از tgju.org از طریقِ واسطه‌هایِ عمومیِ رایگان خونده می‌شه (ناپایدار — زیاد قطع می‌کنن). برای اتصالِ مطمئن، Worker شخصی خودت رو از سایت www.cloudflare.com بساز","status.live":"زنده","status.cached":"ذخیره‌شده","status.offline":"آفلاین",
   "settings.source":"منبع داده","settings.about":"درباره برنامه",
   "settings.aboutText":"GoldTracker داده‌ی قیمت طلای ۱۸ عیار و تاریخچه‌ی ۳۶۵ روزه را از tgju.org می‌خواند و با RSI، استوکاستیک، MACD، باندهای بولینگر، CCI، ADX/DI، ATR و EMA (۲۰/۵۰/۲۰۰ و تقاطع طلایی/مرگ)، یک سیگنال وزن‌دار خرید/فروش می‌سازد.",
   "settings.reset":"بازنشانی به پیش‌فرض","price.demo":"داده نمایشی","price.updated":"به‌روزرسانی",
@@ -492,12 +492,13 @@ function renderBanner(){
 function renderPrice(){
   const live=state.data.live; const up=(live?.changePercent||0)>=0; const cc=up?"var(--green)":"var(--red)";
   const liveTgju = _lastLiveOK;
-  // The price itself signals freshness: gray when stale (no live fetch yet /
-  // last fetch failed), normal cyan when fresh. The "last update" line under
-  // the change % shows HH:MM of the last successful live refresh.
+  // The price signals freshness: gray while a fetch is in flight (updating) OR
+  // when stale (no live fetch yet / last fetch failed); normal cyan only when
+  // NOT fetching AND the last fetch succeeded. The "last update" line under the
+  // change % shows HH:MM of the last successful live refresh.
   document.getElementById("priceCard").innerHTML=`
    <div class="row"><span class="title">${t("price.title")}</span><span class="unit">${t("price.rials")}</span></div>
-   <div class="price"${liveTgju?"":' style="color:var(--dim)"'}>${live?fmt(live.price):"—"}</div>
+   <div class="price"${(!_fetching&&liveTgju)?"":' style="color:var(--dim)"'}>${live?fmt(live.price):"—"}</div>
    <div class="fetchRow" id="fetchRow"><span class="fetchTxt">${state.lang==="fa"?"در حال به‌روزرسانی":"Updating"}</span><span class="fd" id="fetchDots"></span></div>
    <div class="row"><span class="change" style="color:${cc}">${live?(up?"▲":"▼")+" "+fmt(Math.abs(live.changePercent),2)+"%":"—"}</span></div>
    <div class="updated">${t("price.lastUpdate")}: ${fmtHM(state.lastSuccess)}</div>
@@ -852,7 +853,7 @@ function fetchLive(silent){
   if(window.Android&&typeof Android.fetchTgju==="function"){
     Android.fetchTgju();
     clearTimeout(window.__tgjuGuard);
-    window.__tgjuGuard=setTimeout(()=>{if(gen===_fetchGen){if(btn&&!_silent)btn.classList.remove("spin");_fetching=false;if(!_silent)flashErr(false)}},16000);
+    window.__tgjuGuard=setTimeout(()=>{if(gen===_fetchGen){if(btn&&!_silent)btn.classList.remove("spin");_fetching=false;renderPrice();if(!_silent)flashErr(false)}},16000);
     return;                       // spinner + _fetching cleared in __tgjuCb
   }
   // Browser path — NO PHP, NO ratio, NO fabricated price. tgju sends no ACAO
@@ -872,6 +873,7 @@ function fetchLive(silent){
 }
 window.__tgjuCb=function(snap){
   clearTimeout(window.__tgjuGuard);
+  _fetching=false;  // fetch done — clear BEFORE render so price color reflects the result
   const btn=document.getElementById("refreshBtn");
   try{
     // Update price + lastUpdate whenever a live price was fetched, even if the
@@ -879,7 +881,7 @@ window.__tgjuCb=function(snap){
     // applyLive falls back to the existing history and updates the last point.
     if(snap&&snap.livePrice>0){applyLive(snap);render()}
     else{_lastLiveOK=false;renderPrice();if(!_silent)flashErr(false)}
-  }catch(e){if(!_silent)flashErr(false)}finally{if(btn&&!_silent)btn.classList.remove("spin");_fetching=false}
+  }catch(e){if(!_silent)flashErr(false)}finally{if(btn&&!_silent)btn.classList.remove("spin")}
 };
 // ---------- live price source: tgju.org (native bridge | CORS relay chain) ----------
 // The page reads tgju.org's homepage + the geram18 row EXACTLY as shown on the
