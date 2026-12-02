@@ -821,7 +821,7 @@ function renderNotif(){
     parts.push(`<span class="ok">${t("notif.monitoring")}</span>`);
   }
   if(st.enabled){
-    parts.push(`${t("notif.lastSignal")}: <span class="sig">${st.label||"—"}</span>`);
+    parts.push(`${t("notif.lastSignal")}: <span class="sig">${(st.label&&st.label!=="—")?actionLabel(st.label):"—"}</span>`);
     parts.push(`${t("notif.lastCheck")}: ${fmtRelTime(st.lastCheck)}`);
   }
   statusEl.innerHTML=parts.join("<br>");
