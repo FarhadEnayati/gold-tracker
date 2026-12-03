@@ -433,6 +433,11 @@ const DEFAULTS={rsiBuy:30,rsiSell:70,buyScore:30,sellScore:-30,_v:CFG_VERSION};
 const CUR_VER="4.1";
 const state={lang:"fa", tab:"dashboard", cfg:{...DEFAULTS}, range:90, refresh:30, proxyUrl:"https://plain1.enayati-farhad.workers.dev/", indicator:"ichimoku", ver:CUR_VER, data:DATA, lastUpdate: Date.parse(DATA.fetched_at)||Date.now(), lastSuccess:0};
 loadSettings();
+// Push the loaded signal config (incl. the migrated ±30 thresholds) into the
+// native notification engine on launch, so the background PriceCheckReceiver
+// computes signals with the SAME thresholds the user sees — not a stale ±60
+// left over from a previous install. No-op in a browser (window.Android absent).
+pushConfigToNative();
 
 // Normalize a persisted history into [ts, finite price>0] pairs. Older builds
 // could store a bad shape (bare numbers, string prices, NaN entries), which
