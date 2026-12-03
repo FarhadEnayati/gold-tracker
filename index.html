@@ -422,8 +422,12 @@ function fmtHM(ms){if(!ms)return"—";const d=new Date(ms);if(isNaN(d.getTime())
 function fmtSiteTime(s){if(!s)return"—";const m=String(s).match(/([۰-۹0-9]+):([۰-۹0-9]+)(?::([۰-۹0-9]+))?/);if(!m)return"—";const hh=toLatin(m[1]).padStart(2,"0"),mm=toLatin(m[2]).padStart(2,"0"),ss=m[3]?":"+toLatin(m[3]).padStart(2,"0"):"";return state.lang==="fa"?faDigits(hh+":"+mm+ss):hh+":"+mm+ss}
 function t(k){return (I18N[state.lang][k]||I18N.en[k]||k)}
 const ACOLOR={BUY:"var(--buy)",SELL:"var(--sell)",LEAN_BUY:"var(--lbuy)",LEAN_SELL:"var(--lsell)",HOLD:"var(--hold)"};
-const CFG_VERSION=3;
-const DEFAULTS={rsiBuy:30,rsiSell:70,buyScore:60,sellScore:-60,_v:CFG_VERSION};
+// CFG_VERSION bumped 3→4: the old ±60 default was unreachable on real gold data
+// (score rarely exceeds ±50), so BUY/SELL almost never fired and the chart showed
+// no recommendation arrows. ±30 sits near the p90 of the score distribution —
+// meaningful signals fire often enough to populate the chart.
+const CFG_VERSION=4;
+const DEFAULTS={rsiBuy:30,rsiSell:70,buyScore:30,sellScore:-30,_v:CFG_VERSION};
 
 // ---------- state ----------
 const CUR_VER="4.1";
@@ -590,11 +594,20 @@ function clampView(){
 }
 function chartCache(){
   const full=state.data.history;
-  if(state._cc&&state._cc.ref===full) return state._cc;
+  const cfg=state.cfg||DEFAULTS;
+  // thresholds change the BUY/SELL/HOLD split, so the cached historical signals
+  // must rebuild when buyScore/sellScore/rsiBuy/rsiSell change — not only when
+  // the history array itself changes.
+  const cfgSig=cfg.buyScore+"/"+cfg.sellScore+"/"+cfg.rsiBuy+"/"+cfg.rsiSell;
+  if(state._cc&&state._cc.ref===full&&state._cc.cfgSig===cfgSig) return state._cc;
   const fullVals=full.map(c=>c[1]);
-  const cc={ref:full,fullVals,N:fullVals.length,
+  // Historical signal at each point: run buildSignal on close[0..k] (prefix-only,
+  // no look-ahead) so a marker at candle k reflects only data available at k.
+  const sigs=new Array(fullVals.length).fill("HOLD");
+  for(let k=1;k<fullVals.length;k++) sigs[k]=buildSignal(fullVals.slice(0,k+1),cfg).action;
+  const cc={ref:full,cfgSig,fullVals,N:fullVals.length,
     e20f:emaSeries(fullVals,20),e50f:emaSeries(fullVals,50),
-    bollF:bollSeries(fullVals),ichi:ichimokuSeries(fullVals)};
+    bollF:bollSeries(fullVals),ichi:ichimokuSeries(fullVals),sigs};
   state._cc=cc; return cc;
 }
 function renderIndToggle(){
@@ -680,6 +693,22 @@ function renderChart(){
   // indicator lines + EMA + price (Ichimoku lines only in ichimoku mode; EMA/price always)
   if(state.indicator==="ichimoku"){drawLine(kijun,"#5b8def",1.4);drawLine(tenkan,"#ff8a5b",1.4);drawLine(chikou,"rgba(34,227,212,.45)",1,[2,3])}
   drawLine(e50,"#a06bff",1.5);drawLine(e20,"#ffd23f",1.5);drawLine(price,"#22e3d4",2);
+  // Buy/sell recommendation markers — ▲ green (BUY) below the candle, ▼ red (SELL)
+  // above. Drawn only at TRANSITIONS into BUY/SELL (action[k] !== action[k-1]),
+  // so a run of consecutive BUYs shows one entry marker, not a stack on every candle.
+  const sigs=cc.sigs; const AR=6, gap=4;
+  for(let s=0;s<M;s++){
+    const k=startFull+s; if(k<1||k>=N)continue;
+    const a=sigs[k],pa=sigs[k-1]; if(a===pa||price[s]==null)continue;
+    const x=X(s),y=Y(price[s]);
+    if(a==="BUY"){
+      ctx.fillStyle="#39ff7a";ctx.strokeStyle="rgba(0,0,0,.4)";ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(x,y+gap);ctx.lineTo(x-AR,y+gap+AR*1.6);ctx.lineTo(x+AR,y+gap+AR*1.6);ctx.closePath();ctx.fill();ctx.stroke();
+    }else if(a==="SELL"){
+      ctx.fillStyle="#ff4d6d";ctx.strokeStyle="rgba(0,0,0,.4)";ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(x,y-gap);ctx.lineTo(x-AR,y-gap-AR*1.6);ctx.lineTo(x+AR,y-gap-AR*1.6);ctx.closePath();ctx.fill();ctx.stroke();
+    }
+  }
   // "now" divider on top — only when today is actually in view (panned far left
   // pushes today off-screen right, in which case no divider is drawn)
   if(todaySlot<M){ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=1;ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(xNow,padT);ctx.lineTo(xNow,padT+ih);ctx.stroke();ctx.setLineDash([])}
@@ -708,6 +737,8 @@ function renderLegend(sig){
     rows.push([kumoColor,t("chart.legend.kumo")+" · "+kumoTxt]);
     rows.push(["rgba(34,227,212,.7)",t("chart.legend.chikou")]);
   }
+  rows.push(["#39ff7a","▲ "+t("signal.buy")]);
+  rows.push(["#ff4d6d","▼ "+t("signal.sell")]);
   document.getElementById("legend").innerHTML=rows.map(([c,l])=>`<div class="lg"><span class="sw" style="background:${c}"></span>${l}</div>`).join("");
 }
 function renderChartSummary(sig){
