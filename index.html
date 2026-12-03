@@ -106,6 +106,7 @@ canvas{display:block; width:100%; max-width:100%; height:auto; touch-action:none
 .rfill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--red),var(--cyan),var(--green));border-radius:999px;opacity:.45}
 .rmark{position:absolute;top:-4px;width:3px;height:17px;background:#fff;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 6px #ffffffaa}
 .disclaimer{color:var(--mut); font-size:.72rem; text-align:center; line-height:1.5; margin:18px 4px}
+.sigCaveat{color:var(--yellow); background:rgba(255,210,63,.07); border:1px solid rgba(255,210,63,.28); border-radius:10px; padding:9px 12px; font-size:.7rem; line-height:1.55; margin:8px 0 0; text-align:start}
 .rangeRow{display:flex; gap:6px; margin-bottom:10px}
 .rangeBtn{
   flex:1; padding:8px 0; border-radius:8px; background:var(--bgE);
@@ -268,6 +269,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
       </div>
       <div class="notifStatus" id="notifStatus"></div>
       <div class="notifBtnRow">
+        <button class="notifBtnGhost" id="notifNow" data-i="notif.checkNow"></button>
         <button class="notifBtn" id="notifTest" data-i="notif.test"></button>
         <button class="notifBtnGhost" id="notifSet" data-i="notif.openSettings"></button>
       </div>
@@ -293,7 +295,8 @@ const I18N = {
   "price.title":"Gram 18K Gold","price.rials":"Rials","price.date":"Time","price.lastUpdate":"Last update",
   "signal.buy":"BUY","signal.sell":"SELL","signal.leanBuy":"Lean Buy","signal.leanSell":"Lean Sell","signal.hold":"Hold",
   "signal.recommendation":"Recommendation","signal.score":"Signal score","signal.reasons":"Why",
-  "signal.disclaimer":"Educational signals from technical indicators, not financial advice. Gold markets are volatile; always confirm before trading.",
+  "signal.disclaimer":"Signals are a technical read of the market, not a definitive call. Gold is volatile; confirm before trading.",
+  "signal.caveat":"⚠️ This is a snapshot of indicator balance, not a price forecast. On one year of gold data, BUY signals averaged +17% over 60 days vs +21% for a random day — i.e. no reliable predictive edge. Trade calls are yours.",
   "ind.rsi":"RSI (14)","ind.macd":"MACD (12,26,9)","ind.macdSignal":"Signal line","ind.macdHist":"Histogram",
   "ind.bollinger":"Bollinger (20, 2σ)","ind.bollLower":"Lower","ind.bollMid":"Mid","ind.bollUpper":"Upper",
   "ind.ema20":"EMA 20","ind.ema50":"EMA 50","ind.sma20":"SMA 20","ind.overbought":"overbought","ind.oversold":"oversold","ind.neutral":"neutral",
@@ -312,13 +315,14 @@ const I18N = {
   "notif.title":"Alerts","notif.enable":"Background price alerts","notif.test":"Send test alert",
   "notif.openSettings":"Notification settings","notif.monitoring":"Monitoring active · checks every ~15 min",
   "notif.disabled":"Off — no background checks","notif.permNeeded":"⚠ Allow notifications for this app, otherwise alerts won't show.",
-  "notif.lastCheck":"Last check","notif.lastSignal":"Last signal","notif.never":"never","notif.bridgeOnly":"Background alerts work only in the Android app." },
+  "notif.lastCheck":"Last check","notif.lastSignal":"Last signal","notif.never":"never","notif.bridgeOnly":"Background alerts work only in the Android app.","notif.checkNow":"Check now","notif.checking":"Checking…","notif.computed":"Computed now","notif.error":"Error","notif.stale":"No recent check — alarm likely blocked (Doze / app force-stopped)","notif.neverChecked":"No check yet — tap 'Check now'" },
  fa:{ "app.title":"ردیاب طلا","app.subtitle":"طلای ۱۸ عیار • tgju.org",
   "tab.dashboard":"داشبورد","tab.chart":"نمودار","tab.signals":"سیگنال‌ها","tab.settings":"تنظیمات",
   "price.title":"طلای ۱۸ عیار (گرم)","price.rials":"ریال","price.date":"زمان","price.lastUpdate":"آخرین بروزرسانی",
   "signal.buy":"خرید","signal.sell":"فروش","signal.leanBuy":"میل به خرید","signal.leanSell":"میل به فروش","signal.hold":"نگه‌داری",
   "signal.recommendation":"توصیه","signal.score":"امتیاز سیگنال","signal.reasons":"چرا",
-  "signal.disclaimer":"این سیگنال‌ها صرفاً آموزشی و بر اساس اندیکاتورهای تکنیکال هستند و توصیه مالی محسوب نمی‌شوند. بازار طلا نوسانی است؛ پیش از معامله حتماً تأیید بگیرید.",
+  "signal.disclaimer":"سیگنال‌ها خوانشِ تکنیکالِ بازارند، نه توصیه‌ی قطعی. بازار طلا نوسانی است؛ پیش از معامله تأیید بگیرید.",
+  "signal.caveat":"⚠️ این خوانشِ لحظه‌ایِ تعادلِ اندیکاتورهاست، نه پیش‌بینیِ قیمت. روی داده‌ی یک‌ساله، سیگنالِ خرید به‌طور میانگین ۱۷٪ سودِ ۶۰روزه داشته (میانگینِ بازار ۲۱٪) — یعنی لبه‌ی پیش‌بینیِ قابل‌اعتمادی ندارد. تصمیمِ معامله با خودِ شماست.",
   "ind.rsi":"RSI (۱۴)","ind.macd":"MACD (۱۲,۲۶,۹)","ind.macdSignal":"خط سیگنال","ind.macdHist":"هیستوگرام",
   "ind.bollinger":"بولینگر (۲۰، ۲σ)","ind.bollLower":"پایین","ind.bollMid":"میانه","ind.bollUpper":"بالا",
   "ind.ema20":"EMA ۲۰","ind.ema50":"EMA ۵۰","ind.sma20":"SMA ۲۰","ind.overbought":"اشباع خرید","ind.oversold":"اشباع فروش","ind.neutral":"خنثی",
@@ -337,7 +341,7 @@ const I18N = {
   "notif.title":"هشدارها","notif.enable":"هشدار قیمت در پس‌زمینه","notif.test":"ارسال نوتیف تست",
   "notif.openSettings":"تنظیمات نوتیفیکیشن","notif.monitoring":"پایش فعال · هر ~۱۵ دقیقه بررسی می‌شود",
   "notif.disabled":"خاموش — بررسی پس‌زمینه انجام نمی‌شود","notif.permNeeded":"⚠ دسترسی نوتیفیکیشن را به برنامه بده، وگرنه هشدارها نمایش داده نمی‌شوند.",
-  "notif.lastCheck":"آخرین بررسی","notif.lastSignal":"آخرین سیگنال","notif.never":"هنوز انجام نشده","notif.bridgeOnly":"هشدار پس‌زمینه فقط در اپ اندروید فعال است." }
+  "notif.lastCheck":"آخرین بررسی","notif.lastSignal":"آخرین سیگنال","notif.never":"هنوز انجام نشده","notif.bridgeOnly":"هشدار پس‌زمینه فقط در اپ اندروید فعال است.","notif.checkNow":"بررسیِ الان","notif.checking":"در حال بررسی…","notif.computed":"سیگنالِ محاسبه‌شده","notif.error":"خطا","notif.stale":"بررسیِ اخیر انجام نشده — احتمالاً Doze یا بستنِ اجباریِ اپ، alarm را مسدود کرده","notif.neverChecked":"هنوز بررسی‌ای انجام نشده — «بررسیِ الان» را بزن" }
 };
 
 // ---------- indicators (verbatim port of src/data/indicators.ts) ----------
@@ -842,10 +846,29 @@ function renderNotif(){
   toggle.disabled=false; toggle.checked=!!st.enabled;
   // reflect change immediately, then persist + (re)arm alarm
   toggle.onchange=()=>{
-    try{Android.setNotificationsEnabled(toggle.checked)}catch(e){}
+    try{
+      if(toggle.checked && Android.setSignalConfig){
+        // force-sync current thresholds (incl. ±30) so the background engine
+        // computes signals with the same cfg the user sees — not a stale value
+        // left over from a previous install.
+        Android.setSignalConfig(state.cfg.rsiBuy|0,state.cfg.rsiSell|0,state.cfg.buyScore|0,state.cfg.sellScore|0);
+      }
+      Android.setNotificationsEnabled(toggle.checked);
+    }catch(e){}
     renderNotif();
   };
   testBtn.disabled=!st.enabled; setBtn.disabled=false;
+  const nowBtn=document.getElementById("notifNow");
+  if(nowBtn){
+    nowBtn.disabled=!st.enabled;
+    nowBtn.onclick=()=>{
+      try{Android.triggerCheckNow&&Android.triggerCheckNow()}catch(e){}
+      nowBtn.disabled=true; nowBtn.textContent=t("notif.checking")||"..."; nowBtn.classList.add("prog");
+      // the receiver fetches (up to 12s) then computes; refresh status twice
+      setTimeout(()=>{renderNotif();},9000);
+      setTimeout(()=>{renderNotif();},16000);
+    };
+  }
   testBtn.onclick=()=>{try{Android.triggerTestNotification()}catch(e){}};
   setBtn.onclick=()=>{try{Android.openNotificationSettings()}catch(e){}};
   const parts=[];
@@ -859,6 +882,18 @@ function renderNotif(){
   if(st.enabled){
     parts.push(`${t("notif.lastSignal")}: <span class="sig">${(st.label&&st.label!=="—")?actionLabel(st.label):"—"}</span>`);
     parts.push(`${t("notif.lastCheck")}: ${fmtRelTime(st.lastCheck)}`);
+    if(st.computed&&st.computed!=="—"){
+      parts.push(`${t("notif.computed")}: <span class="sig">${actionLabel(st.computed)}</span>`);
+    }
+    if(st.ok===false){
+      parts.push(`<span class="warn">${t("notif.error")}: ${st.error||"?"}</span>`);
+    }
+    const ageMin=st.lastCheck?(Date.now()-st.lastCheck)/60000:NaN;
+    if(!st.lastCheck){
+      parts.push(`<span class="warn">${t("notif.neverChecked")}</span>`);
+    }else if(ageMin>20){
+      parts.push(`<span class="warn">${t("notif.stale")}</span>`);
+    }
   }
   statusEl.innerHTML=parts.join("<br>");
 }
