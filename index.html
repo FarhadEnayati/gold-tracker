@@ -172,6 +172,8 @@ canvas{display:block; width:100%; max-width:100%; height:auto; touch-action:none
 .switch input:checked+.slider::before{transform:translateX(22px); background:var(--cyan)}
 .notifStatus{color:var(--dim); font-size:.78rem; line-height:1.5; margin:6px 0 10px; padding:8px 10px; background:var(--bgE2); border-radius:8px; border:1px solid var(--bd)}
 .notifStatus .ok{color:var(--green)} .notifStatus .warn{color:var(--sell)} .notifStatus .sig{color:var(--cyan); font-weight:700}
+.battFix{margin-top:8px; padding:8px 10px; border:1px solid var(--cyan); border-radius:8px; color:var(--cyan); background:rgba(34,227,212,.07); font-size:.76rem; font-weight:600; text-align:center; cursor:pointer}
+.battHint{font-size:.7rem; color:var(--dim); text-align:center; margin:4px 0 0; line-height:1.4}
 .notifBtnRow{display:flex; gap:8px}
 .notifBtn{flex:1; padding:9px 0; border-radius:8px; background:rgba(57,192,192,.14); border:1px solid var(--cyan); color:var(--cyan); font-weight:700; font-size:.8rem; cursor:pointer}
 .notifBtnGhost{flex:1; padding:9px 0; border-radius:8px; background:var(--bgE2); border:1px solid var(--bd); color:var(--dim); font-size:.8rem; cursor:pointer}
@@ -236,7 +238,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
     <div class="secTitle" data-i="chart.title"></div>
     <div class="rangeRow" id="rangeRow"></div>
     <div class="segRow" id="indToggle" style="margin-bottom:10px"></div>
-    <div class="card" style="padding:6px"><canvas id="chartCanvas" width="600" height="280"></canvas></div>
+    <div class="card" style="padding:6px"><canvas id="chartCanvas" width="600" height="280" style="touch-action:none"></canvas></div>
     <div class="legend" id="legend"></div>
     <div class="summary" id="chartSummary"></div>
   </section>
@@ -300,7 +302,7 @@ const I18N = {
   "ind.rsi":"RSI (14)","ind.macd":"MACD (12,26,9)","ind.macdSignal":"Signal line","ind.macdHist":"Histogram",
   "ind.bollinger":"Bollinger (20, 2σ)","ind.bollLower":"Lower","ind.bollMid":"Mid","ind.bollUpper":"Upper",
   "ind.ema20":"EMA 20","ind.ema50":"EMA 50","ind.sma20":"SMA 20","ind.overbought":"overbought","ind.oversold":"oversold","ind.neutral":"neutral",
-  "ind.tenkan":"Tenkan-sen (9)","ind.kijun":"Kijun-sen (26)","ind.spanA":"Senkou A","ind.spanB":"Senkou B","ind.ichimoku":"Ichimoku",
+  "ind.tenkan":"Tenkan-sen (9)","ind.kijun":"Kijun-sen (26)","ind.spanA":"Senkou A","ind.spanB":"Senkou B","ind.ichimoku":"Ichimoku","ind.regime":"Trend regime","regime.bull":"Bull","regime.bear":"Bear","regime.range":"Range",
   "ind.stochK":"Stoch %K (14,3)","ind.stochD":"Stoch %D","ind.adx":"ADX (14)","ind.plusDI":"+DI","ind.minusDI":"−DI","ind.cci":"CCI (20)","ind.atr":"ATR (14)","ind.atrPct":"ATR %","ind.ema200":"EMA 200","ind.cross":"Golden/Death cross","ind.momentum":"Momentum","ind.trend":"Trend","ind.volatility":"Volatility",
   "dash.marketState":"Market state","dash.trend":"Trend","dash.momentum":"Momentum","dash.volatility":"Volatility","dash.performance":"Performance","dash.range365":"365-day range","dash.day":"1D","dash.week":"1W","dash.month":"1M","dash.q":"90D","dash.y":"365D",
   "chart.title":"Price chart","chart.hint":"Pinch to zoom · drag to pan","chart.range.30":"30D","chart.range.60":"60D","chart.range.90":"90D","chart.range.120":"120D",
@@ -315,7 +317,7 @@ const I18N = {
   "notif.title":"Alerts","notif.enable":"Background price alerts","notif.test":"Send test alert",
   "notif.openSettings":"Notification settings","notif.monitoring":"Monitoring active · checks every ~15 min",
   "notif.disabled":"Off — no background checks","notif.permNeeded":"⚠ Allow notifications for this app, otherwise alerts won't show.",
-  "notif.lastCheck":"Last check","notif.lastSignal":"Last signal","notif.never":"never","notif.bridgeOnly":"Background alerts work only in the Android app.","notif.checkNow":"Check now","notif.checking":"Checking…","notif.computed":"Computed now","notif.error":"Error","notif.stale":"No recent check — alarm likely blocked (Doze / app force-stopped)","notif.neverChecked":"No check yet — tap 'Check now'" },
+  "notif.lastCheck":"Last check","notif.lastSignal":"Last signal","notif.never":"never","notif.bridgeOnly":"Background alerts work only in the Android app.","notif.checkNow":"Check now","notif.checking":"Checking…","notif.computed":"Computed now","notif.error":"Error","notif.stale":"No recent check — alarm likely blocked (Doze / app force-stopped)","notif.neverChecked":"No check yet — tap 'Check now'","notif.batteryFix":"Battery optimization settings (Doze)","notif.batteryHint":"In the list, find GoldTracker and set it to \"Don't optimize\"" },
  fa:{ "app.title":"ردیاب طلا","app.subtitle":"طلای ۱۸ عیار • tgju.org",
   "tab.dashboard":"داشبورد","tab.chart":"نمودار","tab.signals":"سیگنال‌ها","tab.settings":"تنظیمات",
   "price.title":"طلای ۱۸ عیار (گرم)","price.rials":"ریال","price.date":"زمان","price.lastUpdate":"آخرین بروزرسانی",
@@ -326,7 +328,7 @@ const I18N = {
   "ind.rsi":"RSI (۱۴)","ind.macd":"MACD (۱۲,۲۶,۹)","ind.macdSignal":"خط سیگنال","ind.macdHist":"هیستوگرام",
   "ind.bollinger":"بولینگر (۲۰، ۲σ)","ind.bollLower":"پایین","ind.bollMid":"میانه","ind.bollUpper":"بالا",
   "ind.ema20":"EMA ۲۰","ind.ema50":"EMA ۵۰","ind.sma20":"SMA ۲۰","ind.overbought":"اشباع خرید","ind.oversold":"اشباع فروش","ind.neutral":"خنثی",
-  "ind.tenkan":"تنکان‌سن (۹)","ind.kijun":"کیجون‌سن (۲۶)","ind.spanA":"سنکو A","ind.spanB":"سنکو B","ind.ichimoku":"ایچیموکو",
+  "ind.tenkan":"تنکان‌سن (۹)","ind.kijun":"کیجون‌سن (۲۶)","ind.spanA":"سنکو A","ind.spanB":"سنکو B","ind.ichimoku":"ایچیموکو","ind.regime":"رژیمِ روند","regime.bull":"صعودی","regime.bear":"نزولی","regime.range":"رنج",
   "ind.stochK":"استوکاستیک %K (۱۴,۳)","ind.stochD":"استوکاستیک %D","ind.adx":"ADX (۱۴)","ind.plusDI":"+DI","ind.minusDI":"−DI","ind.cci":"CCI (۲۰)","ind.atr":"ATR (۱۴)","ind.atrPct":"ATR ٪","ind.ema200":"EMA ۲۰۰","ind.cross":"تقاطع طلایی/مرگ","ind.momentum":"تکانه","ind.trend":"روند","ind.volatility":"نوسان",
   "dash.marketState":"وضعیت بازار","dash.trend":"روند","dash.momentum":"تکانه","dash.volatility":"نوسان","dash.performance":"عملکرد","dash.range365":"بازه‌ی ۳۶۵ روزه","dash.day":"۱ روز","dash.week":"۱ هفته","dash.month":"۱ ماه","dash.q":"۹۰ روز","dash.y":"۳۶۵ روز",
   "chart.title":"نمودار قیمت","chart.hint":"با دو انگشت زوم کن · برای جابجایی بکش","chart.range.30":"۳۰ روز","chart.range.60":"۶۰ روز","chart.range.90":"۹۰ روز","chart.range.120":"۱۲۰ روز",
@@ -341,7 +343,7 @@ const I18N = {
   "notif.title":"هشدارها","notif.enable":"هشدار قیمت در پس‌زمینه","notif.test":"ارسال نوتیف تست",
   "notif.openSettings":"تنظیمات نوتیفیکیشن","notif.monitoring":"پایش فعال · هر ~۱۵ دقیقه بررسی می‌شود",
   "notif.disabled":"خاموش — بررسی پس‌زمینه انجام نمی‌شود","notif.permNeeded":"⚠ دسترسی نوتیفیکیشن را به برنامه بده، وگرنه هشدارها نمایش داده نمی‌شوند.",
-  "notif.lastCheck":"آخرین بررسی","notif.lastSignal":"آخرین سیگنال","notif.never":"هنوز انجام نشده","notif.bridgeOnly":"هشدار پس‌زمینه فقط در اپ اندروید فعال است.","notif.checkNow":"بررسیِ الان","notif.checking":"در حال بررسی…","notif.computed":"سیگنالِ محاسبه‌شده","notif.error":"خطا","notif.stale":"بررسیِ اخیر انجام نشده — احتمالاً Doze یا بستنِ اجباریِ اپ، alarm را مسدود کرده","notif.neverChecked":"هنوز بررسی‌ای انجام نشده — «بررسیِ الان» را بزن" }
+  "notif.lastCheck":"آخرین بررسی","notif.lastSignal":"آخرین سیگنال","notif.never":"هنوز انجام نشده","notif.bridgeOnly":"هشدار پس‌زمینه فقط در اپ اندروید فعال است.","notif.checkNow":"بررسیِ الان","notif.checking":"در حال بررسی…","notif.computed":"سیگنالِ محاسبه‌شده","notif.error":"خطا","notif.stale":"بررسیِ اخیر انجام نشده — احتمالاً Doze یا بستنِ اجباریِ اپ، alarm را مسدود کرده","notif.neverChecked":"هنوز بررسی‌ای انجام نشده — «بررسیِ الان» را بزن","notif.batteryFix":"تنظیماتِ بهینه‌سازیِ باتری (Doze)","notif.batteryHint":"در لیست، GoldTracker را پیدا کن و «Don't optimize / بهینه‌سازی نشه» را انتخاب کن" }
 };
 
 // ---------- indicators (verbatim port of src/data/indicators.ts) ----------
@@ -370,47 +372,99 @@ function hhllSeries(v,p){const o=new Array(v.length).fill(null);if(v.length<p)re
 // Ichimoku full series set on a close array: Tenkan(9), Kijun(26),
 // SpanA=(Tenkan+Kijun)/2, SpanB=Donchian(52). All length == v.length, null until warmup.
 function ichimokuSeries(v){const tenkan=hhllSeries(v,9),kijun=hhllSeries(v,26),spanB=hhllSeries(v,52);const spanA=new Array(v.length).fill(null);for(let i=0;i<v.length;i++){const a=tenkan[i],b=kijun[i];if(a!=null&&b!=null)spanA[i]=(a+b)/2}return{tenkan,kijun,spanA,spanB}}
-// Weighted-average scoring in [-100, +100]. Each indicator → a conviction in
-// [-100,+100] (its own directional strength); final score = round(Σ weight·conv).
-// >= buyScore → BUY, <= sellScore → SELL, else HOLD (no LEAN states).
-// RSI/Stoch/CCI/Bollinger are mean-reversion (NEUTRAL in their mid range — only
-// extremes signal); MACD/EMA/ADX are trend-following. So RSI 30–70 = neutral,
-// NOT a sell (the previous ">55 → lean sell" rule was wrong).
-const W={rsi:0.15,stoch:0.10,boll:0.10,macd:0.15,ema:0.15,cross:0.10,adx:0.15,cci:0.10};
+// Weighted-average scoring in [-100, +100]. v5 (CFG_VERSION 6): trend-regime-aware.
+// Each indicator → a conviction in [-100,+100]; final score = round(Σ weight·conv).
+// Mean-reversion (RSI/Stoch/CCI/Bollinger) is GATED by the trend regime: in a BEAR
+// trend, oversold signals are suppressed (no buying a falling knife); in a BULL
+// trend, overbought signals are suppressed (no selling into a rally). Ichimoku
+// (price vs cloud + cloud color + tenkan/kijun) joins the trend-follow block. The
+// ACTION is gated by: regime (BUY only in bull/range, SELL only in bear/range) AND
+// EMA10-rising (don't buy while short-term trend is falling) AND CONFLUENCE (≥3 of 5
+// trend-follow convictions agree) AND MACD-histogram turn (hist rising for BUY / falling
+// for SELL — momentum turning, blocks buying at a top the moment momentum fades). A
+// 5-day COOLDOWN on the chart series prevents a stack of arrows in a choppy rally.
+// EMA/Cross scaling fixed: was *10000/*3000 (saturated at 1%) → *2500/*2000.
+// Weights: trend-follow 0.70 (macd/ema/cross/adx/ichi), mean-rev 0.30.
+const W={macd:0.16,ema:0.16,cross:0.12,adx:0.14,ichi:0.12,rsi:0.10,stoch:0.08,boll:0.06,cci:0.06};
 const clamp100=x=>Math.max(-100,Math.min(100,x));
 const pillDir=c=>c>0?"BUY":c<0?"SELL":"HOLD";
+// current-point (highest+lowest)/2 over the last p closes — Ichimoku tenkan/kijun/spanB base
+function hhll(v,p){if(v.length<p)return null;let hi=-Infinity,lo=Infinity;for(let i=v.length-p;i<v.length;i++){if(v[i]>hi)hi=v[i];if(v[i]<lo)lo=v[i]}return (hi+lo)/2}
 function buildSignal(v,cfg){
   cfg=cfg||DEFAULTS;
-  const m=macd(v),b=boll(v),st=stochastic(v,14,3),ax=adx(v,14),e200=ema(v,200);
+  const m=macd(v),b=boll(v),st=stochastic(v,14,3),ax=adx(v,14);
+  const e10=ema(v,10),e20=ema(v,20),e50=ema(v,50),e200=ema(v,200);
+  const e10prev=v.length>213?ema(v.slice(0,v.length-3),10):null;  // EMA10 ~3d ago (recovery check)
+  const mPrev=v.length>211?macd(v.slice(0,v.length-1)):null;      // MACD ~1d ago (histogram-turn check)
   const price=v[v.length-1];
   const pctB=(b.lower!=null&&b.upper!=null&&b.upper!==b.lower)?(price-b.lower)/(b.upper-b.lower):null;
+  const tenkan=hhll(v,9),kijun=hhll(v,26),spanB=hhll(v,52);
+  const spanA=(tenkan!=null&&kijun!=null)?(tenkan+kijun)/2:null;
   const ind={rsi:rsi(v,14),macd:m.macd,macdSignal:m.signal,macdHist:m.hist,
     bollLower:b.lower,bollMid:b.mid,bollUpper:b.upper,pctB,
-    ema20:ema(v,20),ema50:ema(v,50),ema200:e200,sma20:sma(v,20),
+    ema10:e10,ema20:e20,ema50:e50,ema200:e200,sma20:sma(v,20),
     stochK:st.k,stochD:st.d,adx:ax.adx,plusDI:ax.plusDI,minusDI:ax.minusDI,
-    cci:cci(v,20),atr:atr(v,14)};
+    cci:cci(v,20),atr:atr(v,14),tenkan,kijun,spanA,spanB};
+  // ---- TREND REGIME: EMA stack + price vs Ichimoku cloud + DI/ADX ----
+  const emaStack=(e20!=null&&e50!=null?Math.sign(e20-e50):0)+(e50!=null&&e200!=null?Math.sign(e50-e200):0);
+  let cloudPos=0;
+  if(spanA!=null&&spanB!=null){const ct=Math.max(spanA,spanB),cb=Math.min(spanA,spanB);cloudPos=price>ct?1:price<cb?-1:0}
+  const diDir=(ind.plusDI!=null&&ind.minusDI!=null)?Math.sign(ind.plusDI-ind.minusDI):0;
+  const adxStrong=ind.adx!=null&&ind.adx>25;
+  const trendScore=emaStack+cloudPos+diDir*(adxStrong?1:0.5);
+  const regime=trendScore>=2?1:trendScore<=-2?-1:0;   // +1 BULL, -1 BEAR, 0 RANGE
   // per-indicator conviction ∈ [-100,+100]
-  const conv={rsi:0,stoch:0,boll:0,macd:0,ema:0,cross:0,adx:0,cci:0};
-  if(ind.rsi!=null){const r=ind.rsi;conv.rsi=r<cfg.rsiBuy?(cfg.rsiBuy-r)/cfg.rsiBuy*100:r>cfg.rsiSell?-(r-cfg.rsiSell)/(100-cfg.rsiSell)*100:0}
-  if(ind.stochK!=null){const k=ind.stochK;conv.stoch=k<20?(20-k)/20*100:k>80?-(k-80)/20*100:0}
-  if(pctB!=null){conv.boll=pctB<0?Math.min(100,-pctB*100):pctB>1?-Math.min(100,(pctB-1)*100):0}
-  if(ind.macd!=null&&ind.macdSignal!=null){const dir=ind.macd>ind.macdSignal?1:ind.macd<ind.macdSignal?-1:0;const confirm=(ind.macdHist||0)*dir>0;conv.macd=dir*(confirm?70:35)}
-  if(ind.ema20!=null&&ind.ema50!=null){conv.ema=clamp100((ind.ema20-ind.ema50)/ind.ema50*10000)}
-  if(ind.ema50!=null&&ind.ema200!=null){conv.cross=clamp100((ind.ema50-ind.ema200)/ind.ema200*3000)}
-  if(ind.adx!=null&&ind.plusDI!=null&&ind.minusDI!=null){const dir=ind.plusDI>ind.minusDI?1:-1;const s=ind.adx>40?1:ind.adx>25?0.7:ind.adx>20?0.4:0.2;conv.adx=dir*s*100}
-  if(ind.cci!=null){const c=ind.cci;conv.cci=c<-100?Math.min(100,50+(-c-100)/2):c>100?-Math.min(100,50+(c-100)/2):0}
+  const conv={rsi:0,stoch:0,boll:0,macd:0,ema:0,cross:0,adx:0,cci:0,ichi:0};
+  // mean-reversion GATED by regime (BEAR drops bullish MR / BULL drops bearish MR)
+  const gate=mr=>(regime<0&&mr>0)||(regime>0&&mr<0)?0:mr;
+  if(ind.rsi!=null){const r=ind.rsi;conv.rsi=r<cfg.rsiBuy?gate((cfg.rsiBuy-r)/cfg.rsiBuy*100):r>cfg.rsiSell?gate(-(r-cfg.rsiSell)/(100-cfg.rsiSell)*100):0}
+  if(ind.stochK!=null){const k=ind.stochK;conv.stoch=k<20?gate((20-k)/20*100):k>80?gate(-(k-80)/20*100):0}
+  if(pctB!=null){conv.boll=pctB<0?gate(Math.min(100,-pctB*100)):pctB>1?gate(-Math.min(100,(pctB-1)*100)):0}
+  if(ind.cci!=null){const c=ind.cci;conv.cci=c<-100?gate(Math.min(100,50+(-c-100)/2)):c>100?gate(-Math.min(100,50+(c-100)/2)):0}
+  // trend-follow convictions (graded, fixed scaling — was *10000/*3000, saturated at 1%)
+  if(ind.macd!=null&&ind.macdSignal!=null){const dir=ind.macd>ind.macdSignal?1:ind.macd<ind.macdSignal?-1:0;const confirm=(ind.macdHist||0)*dir>0;conv.macd=dir*(confirm?80:40)}
+  if(e20!=null&&e50!=null){conv.ema=clamp100((e20-e50)/e50*2500)}
+  if(e50!=null&&e200!=null){conv.cross=clamp100((e50-e200)/e200*2000)}
+  if(ind.adx!=null&&ind.plusDI!=null&&ind.minusDI!=null){const s=ind.adx>40?1:ind.adx>25?0.7:ind.adx>20?0.4:0.2;conv.adx=diDir*s*80}
+  if(spanA!=null&&spanB!=null&&tenkan!=null&&kijun!=null){const ct=Math.max(spanA,spanB),cb=Math.min(spanA,spanB);const x=(price>ct?60:price<cb?-60:0)+(spanA>=spanB?20:-20)+(tenkan>kijun?20:tenkan<kijun?-20:0);conv.ichi=clamp100(x)}
   const B=t("signal.buy"),S=t("signal.sell");
   const dlbl=c=>c>0?B:c<0?S:"";
   let score=0;const reasons=[];
   [["rsi",t("ind.rsi"),ind.rsi,1],["stoch",t("ind.stochK"),ind.stochK,1],["boll",t("ind.bollinger"),null,0],
    ["macd",t("ind.macd"),ind.macd,0],["ema",t("ind.ema20")+"/"+t("ind.ema50"),null,0],["cross",t("ind.cross"),null,0],
-   ["adx",t("ind.adx"),ind.adx,0],["cci",t("ind.cci"),ind.cci,0]].forEach(([k,lab,val,dec])=>{
+   ["adx",t("ind.adx"),ind.adx,0],["cci",t("ind.cci"),ind.cci,0],["ichi",t("ind.ichimoku"),null,0]].forEach(([k,lab,val,dec])=>{
     const c=conv[k];score+=W[k]*c;
     if(c!==0){const w=Math.round(W[k]*c);reasons.push(lab+(val!=null?" "+fmt(val,dec):"")+" → "+dlbl(c)+" ("+(w>0?"+":"")+w+")")}
   });
   score=Math.round(score);
-  let action="HOLD";if(score>=cfg.buyScore)action="BUY";else if(score<=cfg.sellScore)action="SELL";
-  return Object.assign(ind,{price,conv,action,score,reasons})
+  // ---- ACTION: HARD regime gate + EMA10-rising + CONFLUENCE + MACD-hist turn ----
+  // v5: ≥3 of 5 trend-follow convictions must agree with the direction (confluence),
+  // AND MACD histogram rising for BUY / falling for SELL (momentum turning, not just
+  // above signal). Blocks a lone mean-reversion spike + buying at a top the moment
+  // momentum starts fading. SELL is the symmetric mirror.
+  const rising=e10!=null&&price>e10&&(e10prev==null||e10>e10prev);
+  const falling=e10!=null&&price<e10&&(e10prev==null||e10<e10prev);
+  const tfPos=[conv.macd,conv.ema,conv.cross,conv.adx,conv.ichi].filter(c=>c>0).length;
+  const tfNeg=[conv.macd,conv.ema,conv.cross,conv.adx,conv.ichi].filter(c=>c<0).length;
+  const mhPrev=mPrev?mPrev.hist:null;
+  const mlPrev=mPrev?mPrev.macd:null;
+  const histRising=m.hist!=null&&mhPrev!=null&&m.hist>mhPrev;
+  const histFalling=m.hist!=null&&mhPrev!=null&&m.hist<mhPrev;
+  let action="HOLD";
+  if(score>=cfg.buyScore&&regime>=0&&rising&&tfPos>=3&&histRising)action="BUY";
+  else if(score<=cfg.sellScore&&regime<=0&&falling&&tfNeg>=3&&histFalling)action="SELL";
+  // EXHAUSTION SELL: a major top in a BULL/RANGE regime — bypasses the score (which
+  // stays positive in a bull trend) to flag the top when ALL hold: price overextended
+  // above EMA50 (>5%) AND MACD histogram declining AND the MACD LINE itself declining
+  // (kills mid-rally pullback false sells where the line still rises) AND price rolled
+  // over below its 3-day high AND ≥2 overbought reads. Never conflicts with a BUY.
+  const lineDn=m.macd!=null&&mlPrev!=null&&m.macd<mlPrev;
+  const rolled=price<Math.max(...v.slice(-3))*0.997;
+  if(action!=="BUY"&&regime>=0&&e50!=null&&price>e50*1.05&&histFalling&&lineDn&&rolled){
+    const ob=(ind.rsi!=null&&ind.rsi>70?1:0)+(ind.stochK!=null&&ind.stochK>80?1:0)+(pctB!=null&&pctB>1?1:0)+(ind.cci!=null&&ind.cci>100?1:0);
+    if(ob>=2)action="SELL";
+  }
+  return Object.assign(ind,{price,conv,regime,action,score,reasons})
 }
 
 // ---------- helpers ----------
@@ -426,12 +480,12 @@ function fmtHM(ms){if(!ms)return"—";const d=new Date(ms);if(isNaN(d.getTime())
 function fmtSiteTime(s){if(!s)return"—";const m=String(s).match(/([۰-۹0-9]+):([۰-۹0-9]+)(?::([۰-۹0-9]+))?/);if(!m)return"—";const hh=toLatin(m[1]).padStart(2,"0"),mm=toLatin(m[2]).padStart(2,"0"),ss=m[3]?":"+toLatin(m[3]).padStart(2,"0"):"";return state.lang==="fa"?faDigits(hh+":"+mm+ss):hh+":"+mm+ss}
 function t(k){return (I18N[state.lang][k]||I18N.en[k]||k)}
 const ACOLOR={BUY:"var(--buy)",SELL:"var(--sell)",LEAN_BUY:"var(--lbuy)",LEAN_SELL:"var(--lsell)",HOLD:"var(--hold)"};
-// CFG_VERSION bumped 3→4: the old ±60 default was unreachable on real gold data
-// (score rarely exceeds ±50), so BUY/SELL almost never fired and the chart showed
-// no recommendation arrows. ±30 sits near the p90 of the score distribution —
-// meaningful signals fire often enough to populate the chart.
-const CFG_VERSION=4;
-const DEFAULTS={rsiBuy:30,rsiSell:70,buyScore:30,sellScore:-30,_v:CFG_VERSION};
+// CFG_VERSION 6 (signal v5): +confluence gate (≥3 of 5 trend-follow agree) + MACD-
+// histogram-turn confirmation + 5-day cooldown on the chart series. Default thresholds
+// raised ±35→±40: keeps only the stronger trend-aligned signals (score≥40), fewer /
+// less-cluttered arrows, comparable hit-rate. User can lower for more signals.
+const CFG_VERSION=6;
+const DEFAULTS={rsiBuy:30,rsiSell:70,buyScore:40,sellScore:-40,_v:CFG_VERSION};
 
 // ---------- state ----------
 const CUR_VER="4.1";
@@ -614,8 +668,18 @@ function chartCache(){
   // no look-ahead) so a marker at candle k reflects only data available at k.
   const sigs=new Array(fullVals.length).fill("HOLD");
   for(let k=1;k<fullVals.length;k++) sigs[k]=buildSignal(fullVals.slice(0,k+1),cfg).action;
+  // 5-day COOLDOWN: suppress a same-direction re-fire within 5 days of the last
+  // BUY/SELL — prevents a stack of arrows during a choppy rally. Score/regime are
+  // unchanged; only the arrow series is de-duplicated.
+  const cd=5;
+  for(let k=0,lb=-10*cd,ls=-10*cd;k<sigs.length;k++){
+    if(sigs[k]==="BUY"){if(k-lb<cd)sigs[k]="HOLD";else lb=k}
+    else if(sigs[k]==="SELL"){if(k-ls<cd)sigs[k]="HOLD";else ls=k}
+  }
+  // a new data fetch (history ref change) invalidates the held price line
+  if(state._cc&&state._cc.ref!==full) state.chartLine=null;
   const cc={ref:full,cfgSig,fullVals,N:fullVals.length,
-    e20f:emaSeries(fullVals,20),e50f:emaSeries(fullVals,50),
+    e20f:emaSeries(fullVals,20),e50f:emaSeries(fullVals,50),e200f:emaSeries(fullVals,200),
     bollF:bollSeries(fullVals),ichi:ichimokuSeries(fullVals),sigs};
   state._cc=cc; return cc;
 }
@@ -639,7 +703,7 @@ function renderChart(){
   const cssW=Math.max(160,(cv.parentElement.clientWidth-12)||600); const cssH=280;
   cv.style.width=cssW+"px"; cv.style.height=cssH+"px"; cv.width=cssW*dpr; cv.height=cssH*dpr;
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const W=cssW,H=cssH,padL=10,padR=10,padT=14,padB=24; ctx.clearRect(0,0,W,H);
+  const W=cssW,H=cssH,padL=10,padR=70,padT=14,padB=36; ctx.clearRect(0,0,W,H);
   const cc=chartCache(); const fullVals=cc.fullVals; const N=cc.N;
   if(N<2)return;
   clampView();
@@ -649,13 +713,13 @@ function renderChart(){
   const M=R+disp;                              // display slots: price[0..R-1] + future[R..M-1]
   const step=(W-padL-padR)/Math.max(1,M-1);
   // indicators computed ONCE on the full history (cached) so pinch redraws stay smooth
-  const e20f=cc.e20f,e50f=cc.e50f,bollF=cc.bollF,ichi=cc.ichi;
+  const e20f=cc.e20f,e50f=cc.e50f,e200f=cc.e200f,bollF=cc.bollF,ichi=cc.ichi;
   // slice into display-length arrays. We fill EVERY slot whose source index
   // (startFull+s) has real data (k<N), not just s<R — so when panned to older
   // history the price/EMA/Boll/tenkan/kijun lines extend INTO the future region
   // (which then holds actual candles) instead of stopping at the window edge.
   const sl=(arr)=>{const o=new Array(M).fill(null);for(let s=0;s<M;s++){const k=startFull+s;if(k<N)o[s]=arr[k];}return o};
-  const e20=sl(e20f),e50=sl(e50f),bu=sl(bollF.upper),bl=sl(bollF.lower),bm=sl(bollF.mid);
+  const e20=sl(e20f),e50=sl(e50f),e200=sl(e200f),bu=sl(bollF.upper),bl=sl(bollF.lower),bm=sl(bollF.mid);
   const tenkan=sl(ichi.tenkan),kijun=sl(ichi.kijun);
   // cloud is LEADING: value computed at full-index k is shown disp slots ahead.
   // cloud slot s -> source index (startFull+s-disp)
@@ -674,10 +738,23 @@ function renderChart(){
   if(!isFinite(mn)){mn=0;mx=1} const padv=((mx-mn)||1)*0.06; mn-=padv; mx+=padv;
   const iw=W-padL-padR,ih=H-padT-padB;
   const X=s=>padL+(s/(M-1))*iw; const Y=v=>padT+ih-((v-mn)/((mx-mn)||1))*ih;
-  // grid
-  ctx.strokeStyle="#22304a";ctx.lineWidth=1;ctx.setLineDash([3,4]);
-  [0.25,0.5,0.75].forEach(g=>{ctx.beginPath();ctx.moveTo(padL,padT+ih*g);ctx.lineTo(W-padR,padT+ih*g);ctx.stroke()});
+  // grid + price axis labels (right, at nice round levels) + date axis labels (bottom)
+  // expose the price<->pixel mapping for the touch crosshair handler
+  state._chartMap={padL,padR,padT,padB,iw,ih,mn,mx,M,startFull};
+  const niceStep=r=>{const t=5,raw=r/t,mag=Math.pow(10,Math.floor(Math.log10(raw))),n=raw/mag;return (n<1.5?1:n<3?2:n<7?5:10)*mag};
+  ctx.font="9px monospace";ctx.textBaseline="middle";
+  const gstep=niceStep(mx-mn);
+  ctx.strokeStyle="#1c2740";ctx.lineWidth=1;ctx.setLineDash([3,4]);
+  for(let p=Math.ceil(mn/gstep)*gstep;p<=mx;p+=gstep){const y=Y(p);if(y<padT+2||y>padT+ih-2)continue;
+    ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();
+    ctx.fillStyle="#7e8ba6";ctx.textAlign="right";ctx.fillText(fmt(p,0),W-3,y)}
   ctx.setLineDash([]);
+  // date labels along the bottom (~5, evenly spaced by slot — Gregorian M/D, Persian digits)
+  ctx.fillStyle="#7e8ba6";ctx.textBaseline="top";ctx.textAlign="center";
+  const nDt=Math.min(6,Math.max(2,Math.floor(R/16)));
+  for(let i=0;i<nDt;i++){const s=Math.round(i*(M-1)/Math.max(1,nDt-1));const k=startFull+s;
+    if(k<0||k>=state.data.history.length)continue;const d=new Date(state.data.history[k][0]);
+    if(isNaN(d.getTime()))continue;ctx.fillText(faDigits((d.getMonth()+1)+"/"+d.getDate()),X(s),padT+ih+7)}
   // future region shading + "now" boundary. Only the TRUE future (empty space
   // to the right of the last real candle) is shaded; when panned to older data
   // the future region is filled with real candles, so nothing gets shaded/erased.
@@ -701,7 +778,7 @@ function renderChart(){
   let firstP=-1;for(let i=0;i<M;i++){if(price[i]!=null){firstP=i;break}}if(firstP>=0){ctx.beginPath();ctx.fillStyle=grad;ctx.moveTo(X(firstP),Y(price[firstP]));for(let i=firstP+1;i<M;i++)if(price[i]!=null)ctx.lineTo(X(i),Y(price[i]));ctx.lineTo(X(lastData),padT+ih);ctx.lineTo(X(firstP),padT+ih);ctx.closePath();ctx.fill()}
   // indicator lines + EMA + price (Ichimoku lines only in ichimoku mode; EMA/price always)
   if(state.indicator==="ichimoku"){drawLine(kijun,"#5b8def",1.4);drawLine(tenkan,"#ff8a5b",1.4);drawLine(chikou,"rgba(34,227,212,.45)",1,[2,3])}
-  drawLine(e50,"#a06bff",1.5);drawLine(e20,"#ffd23f",1.5);drawLine(price,"#22e3d4",2);
+  drawLine(e200,"rgba(125,125,160,.55)",1);drawLine(e50,"#a06bff",1.5);drawLine(e20,"#ffd23f",1.5);drawLine(price,"#22e3d4",2);
   // Buy/sell recommendation markers — ▲ green (BUY) below the candle, ▼ red (SELL)
   // above. Drawn only at TRANSITIONS into BUY/SELL (action[k] !== action[k-1]),
   // so a run of consecutive BUYs shows one entry marker, not a stack on every candle.
@@ -724,6 +801,31 @@ function renderChart(){
   // last price dot + label — at today's candle, only when today is in view
   const lv=(todaySlot<M)?price[todaySlot]:null;if(lv!=null){ctx.beginPath();ctx.fillStyle="#22e3d4";ctx.arc(xNow,Y(lv),3.5,0,7);ctx.fill();
     ctx.fillStyle="#22e3d4";ctx.font="10px monospace";ctx.textAlign="end";ctx.fillText(fmt(lv,0),xNow-4,padT+10)}
+  // touch crosshair: held finger draws a horizontal line at that price + price tag
+  // on the right axis (+ a vertical line + date tag at the touched slot). Follows the
+  // finger on move, persists on release, clears on a new data fetch or tab switch.
+  const cl=state.chartLine;
+  if(cl&&cl.price!=null){
+    const y=Y(cl.price);
+    if(y>=padT&&y<=padT+ih){
+      ctx.strokeStyle="rgba(255,210,63,.75)";ctx.lineWidth=1;ctx.setLineDash([4,4]);
+      ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();ctx.setLineDash([]);
+      const tag=fmt(cl.price,0);ctx.font="9px monospace";
+      ctx.fillStyle="#ffd23f";ctx.fillRect(W-padR,y-7,padR,14);
+      ctx.fillStyle="#11192a";ctx.textAlign="right";ctx.textBaseline="middle";ctx.fillText(tag,W-3,y);
+    }
+    const slot=cl.fullIndex-startFull;
+    if(slot>=0&&slot<M){
+      const x=X(slot);
+      ctx.strokeStyle="rgba(255,210,63,.75)";ctx.lineWidth=1;ctx.setLineDash([4,4]);
+      ctx.beginPath();ctx.moveTo(x,padT);ctx.lineTo(x,padT+ih);ctx.stroke();ctx.setLineDash([]);
+      const h=state.data.history[cl.fullIndex];
+      if(h){const d=new Date(h[0]);if(!isNaN(d.getTime())){const dl=faDigits((d.getMonth()+1)+"/"+d.getDate());
+        ctx.font="9px monospace";const dw=ctx.measureText(dl).width+6;
+        ctx.fillStyle="rgba(255,210,63,.9)";ctx.fillRect(x-dw/2,padT+ih+2,dw,12);
+        ctx.fillStyle="#11192a";ctx.textAlign="center";ctx.textBaseline="top";ctx.fillText(dl,x,padT+ih+3)}}
+    }
+  }
 }
 function renderLegend(sig){
   const cc=chartCache(); const full=cc.fullVals; const li=full.length-1;
@@ -759,7 +861,9 @@ function renderChartSummary(sig){
    [t("ind.ema20"),sig.ema20],[t("ind.ema50"),sig.ema50],[t("ind.ema200"),sig.ema200],[t("ind.sma20"),sig.sma20],
    [t("ind.stochK"),sig.stochK],[t("ind.stochD"),sig.stochD],[t("ind.adx"),sig.adx],[t("ind.plusDI"),sig.plusDI],[t("ind.minusDI"),sig.minusDI],
    [t("ind.cci"),sig.cci],[t("ind.atr"),sig.atr]];
-  document.getElementById("chartSummary").innerHTML=r.map(([l,v])=>`<div class="irow"><span class="lab">${l}</span><span class="rv">${v!=null?fmt(v,(l===t("ind.stochK")||l===t("ind.stochD")||l===t("ind.adx")||l===t("ind.plusDI")||l===t("ind.minusDI")||l===t("ind.cci"))?1:0):"—"}</span></div>`).join("");
+  const regLbl=sig.regime>0?t("regime.bull"):sig.regime<0?t("regime.bear"):t("regime.range");
+  const regCol=sig.regime>0?"var(--buy)":sig.regime<0?"var(--sell)":"var(--hold)";
+  document.getElementById("chartSummary").innerHTML=`<div class="irow"><span class="lab">${t("ind.regime")}</span><span class="rv" style="color:${regCol};font-weight:700">${regLbl}</span></div>`+r.map(([l,v])=>`<div class="irow"><span class="lab">${l}</span><span class="rv">${v!=null?fmt(v,(l===t("ind.stochK")||l===t("ind.stochD")||l===t("ind.adx")||l===t("ind.plusDI")||l===t("ind.minusDI")||l===t("ind.cci"))?1:0):"—"}</span></div>`).join("");
 }
 
 // ---------- signals screen ----------
@@ -860,13 +964,26 @@ function renderNotif(){
   testBtn.disabled=!st.enabled; setBtn.disabled=false;
   const nowBtn=document.getElementById("notifNow");
   if(nowBtn){
-    nowBtn.disabled=!st.enabled;
+    nowBtn.disabled=!st.enabled || !!state._checkNowPoll;
+    if(!state._checkNowPoll) nowBtn.textContent=t("notif.checkNow");
     nowBtn.onclick=()=>{
       try{Android.triggerCheckNow&&Android.triggerCheckNow()}catch(e){}
-      nowBtn.disabled=true; nowBtn.textContent=t("notif.checking")||"..."; nowBtn.classList.add("prog");
-      // the receiver fetches (up to 12s) then computes; refresh status twice
-      setTimeout(()=>{renderNotif();},9000);
-      setTimeout(()=>{renderNotif();},16000);
+      state._checkNowPoll=true;            // suppress the stale/never-checked warning while a check is in flight
+      const pressTime=Date.now();
+      nowBtn.disabled=true; nowBtn.textContent=t("notif.checking");
+      renderNotif();
+      let n=0;
+      const tick=()=>{
+        n++;
+        let s2={lastCheck:0};try{s2=JSON.parse(Android.getNotificationStatus()||"{}")}catch(e){}
+        // stop once the engine stamped a check time newer than our press, or after
+        // ~40s — covers a slow fetch (direct fail 12s + worker retry 12s).
+        const done=(s2.lastCheck&&s2.lastCheck>=pressTime)||n>=10;
+        if(done) state._checkNowPoll=false;
+        renderNotif();
+        if(!done) setTimeout(tick,4000);
+      };
+      setTimeout(tick,4000);
     };
   }
   testBtn.onclick=()=>{try{Android.triggerTestNotification()}catch(e){}};
@@ -879,6 +996,7 @@ function renderNotif(){
   }else{
     parts.push(`<span class="ok">${t("notif.monitoring")}</span>`);
   }
+  let stale=false;
   if(st.enabled){
     parts.push(`${t("notif.lastSignal")}: <span class="sig">${(st.label&&st.label!=="—")?actionLabel(st.label):"—"}</span>`);
     parts.push(`${t("notif.lastCheck")}: ${fmtRelTime(st.lastCheck)}`);
@@ -889,13 +1007,23 @@ function renderNotif(){
       parts.push(`<span class="warn">${t("notif.error")}: ${st.error||"?"}</span>`);
     }
     const ageMin=st.lastCheck?(Date.now()-st.lastCheck)/60000:NaN;
-    if(!st.lastCheck){
+    stale=!st.lastCheck||ageMin>20;
+    if(state._checkNowPoll){
+      parts.push(`<span class="ok">${t("notif.checking")}</span>`);
+    }else if(!st.lastCheck){
       parts.push(`<span class="warn">${t("notif.neverChecked")}</span>`);
     }else if(ageMin>20){
       parts.push(`<span class="warn">${t("notif.stale")}</span>`);
     }
   }
   statusEl.innerHTML=parts.join("<br>");
+  // when the check is genuinely stale (alarms deferred by Doze), offer the
+  // one-tap battery-optimization exemption that makes the 15-min checks reliable.
+  if(st.enabled && !state._checkNowPoll && stale && Android.requestBatteryExemption){
+    statusEl.innerHTML+=`<div class="battFix" data-batt="1">⚡ ${t("notif.batteryFix")}</div><div class="battHint">${t("notif.batteryHint")}</div>`;
+    const bf=statusEl.querySelector('[data-batt="1"]');
+    if(bf) bf.onclick=()=>{try{Android.requestBatteryExemption()}catch(e){}};
+  }
 }
 
 // ---------- tabs ----------
@@ -1214,13 +1342,31 @@ window.addEventListener("resize",()=>{renderChart()})
     state.chartView={start,count};
     if(!sameView(prev,state.chartView)) redraw();
   };
-  // --- touch: 2-finger pinch + 1-finger drag ---
-  let drag=null, pinch=null;
+  // --- touch: 2-finger pinch-zoom + 1-finger drag-pan + LONG-PRESS price line ---
+  // A 1-finger touch that HOLDS still ~320ms enters "price-line mode": subsequent
+  // moves drag the horizontal price line (+ crosshair). A 1-finger touch that moves
+  // >12px quickly is a pan (existing). So hold = inspect price, drag = scroll chart.
+  let drag=null, pinch=null, lpTimer=null, lpMode=false, lpStart=null;
+  const LP_DELAY=200, LP_MOVE=14;
   const tdist=e=>{const a=e.touches[0],b=e.touches[1];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);};
+  const clearLP=()=>{if(lpTimer){clearTimeout(lpTimer);lpTimer=null;}};
+  const setLineFromXY=(x,y)=>{const cm=state._chartMap;if(!cm)return;
+    // x,y are page coords (clientX/Y) — convert to canvas-local pixels first, since
+    // padL/padT/ih/iw + the renderChart price↔Y mapping are all canvas-internal.
+    const rect=cv.getBoundingClientRect();
+    const lx=x-rect.left, ly=y-rect.top;
+    const frac=Math.max(0,Math.min(1,1-(ly-cm.padT)/cm.ih));
+    const price=cm.mn+frac*(cm.mx-cm.mn);
+    const s=Math.round((lx-cm.padL)/cm.iw*(cm.M-1));
+    const fi=Math.max(0,Math.min(N()-1,cm.startFull+s));
+    state.chartLine={price,fullIndex:fi}; redraw();};
   cv.addEventListener("touchstart",e=>{
     if(state.tab!=="chart")return;
-    if(e.touches.length===2){pinch={d0:tdist(e),c0:state.chartView?state.chartView.count:90};drag=null;}
-    else if(e.touches.length===1){drag={x0:e.touches[0].clientX,s0:state.chartView?state.chartView.start:0};pinch=null;}
+    if(e.touches.length===2){clearLP();pinch={d0:tdist(e),c0:state.chartView?state.chartView.count:90};drag=null;lpMode=false;}
+    else if(e.touches.length===1){
+      const t=e.touches[0]; lpStart={x:t.clientX,y:t.clientY}; lpMode=false; drag=null; pinch=null; clearLP();
+      lpTimer=setTimeout(()=>{lpMode=true; setLineFromXY(lpStart.x,lpStart.y);}, LP_DELAY);
+    }
   },{passive:true});
   cv.addEventListener("touchmove",e=>{
     if(state.tab!=="chart")return;
@@ -1228,17 +1374,21 @@ window.addEventListener("resize",()=>{renderChart()})
       const ratio=tdist(e)/Math.max(1,pinch.d0);
       setZoom(pinch.c0/ratio);                 // pinch out (ratio>1) → zoom in (fewer candles)
       e.preventDefault();
-    } else if(drag&&e.touches.length===1){
-      const dx=e.touches[0].clientX-drag.x0;
-      setPan(drag.s0 - dx/slotStep());         // drag right → show older data (start decreases)
-      e.preventDefault();
+    } else if(e.touches.length===1){
+      const t=e.touches[0];
+      if(lpMode){ setLineFromXY(t.clientX,t.clientY); e.preventDefault(); return; }
+      if(lpStart){
+        const dm=Math.hypot(t.clientX-lpStart.x,t.clientY-lpStart.y);
+        if(dm>LP_MOVE){ clearLP(); lpStart=null; drag={x0:t.clientX,s0:state.chartView?state.chartView.start:0}; }
+      }
+      if(drag){ const dx=t.clientX-drag.x0; setPan(drag.s0 - dx/slotStep()); e.preventDefault(); }  // drag right → older data
     }
   },{passive:false});
   cv.addEventListener("touchend",e=>{
     if(e.touches.length<2) pinch=null;
-    if(e.touches.length===0){drag=null;pinch=null;}
+    if(e.touches.length===0){clearLP();drag=null;pinch=null;lpMode=false;lpStart=null;}
   },{passive:true});
-  // --- mouse: wheel zoom + drag pan (desktop/testing) ---
+  // --- mouse: wheel zoom + drag pan + click/hold price line (desktop/testing) ---
   cv.addEventListener("wheel",e=>{
     if(state.tab!=="chart")return;
     e.preventDefault();
@@ -1246,14 +1396,25 @@ window.addEventListener("resize",()=>{renderChart()})
     const factor=e.deltaY>0?1.15:0.87;         // wheel down → zoom out (more candles)
     setZoom(state.chartView.count*factor);
   },{passive:false});
-  let md=null;
-  cv.addEventListener("mousedown",e=>{if(state.tab!=="chart")return;md={x0:e.clientX,s0:state.chartView?state.chartView.start:0};});
+  let md=null, mLPtimer=null, mLPmode=false, mMoved=false;
+  const clearMLP=()=>{if(mLPtimer){clearTimeout(mLPtimer);mLPtimer=null;}};
+  cv.addEventListener("mousedown",e=>{
+    if(state.tab!=="chart")return;
+    md={x0:e.clientX,s0:state.chartView?state.chartView.start:0}; mLPmode=false; mMoved=false; clearMLP();
+    mLPtimer=setTimeout(()=>{mLPmode=true; setLineFromXY(e.clientX,e.clientY);}, LP_DELAY);
+  });
   window.addEventListener("mousemove",e=>{
     if(!md)return;
+    if(mLPmode){ setLineFromXY(e.clientX,e.clientY); return; }
     const dx=e.clientX-md.x0;
+    if(Math.abs(dx)>LP_MOVE){ mMoved=true; clearMLP(); }
     setPan(md.s0 - dx/slotStep());
   });
-  window.addEventListener("mouseup",()=>{md=null;});
+  window.addEventListener("mouseup",e=>{
+    if(!md)return; clearMLP();
+    if(!mLPmode && !mMoved){ setLineFromXY(e.clientX,e.clientY); }   // a click (no drag) places the line
+    md=null; mLPmode=false; mMoved=false;
+  });
 })();
 </script>
 </body>
