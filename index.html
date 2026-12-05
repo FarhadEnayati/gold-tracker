@@ -68,7 +68,7 @@ section{display:none} section.active{display:block}
   text-shadow:0 0 18px rgba(34,227,212,.35); word-break:keep-all;
 }
 .change{font-size:1rem; font-weight:700}
-.updated{color:var(--mut); font-size:.72rem; margin-top:2px; font-variant-numeric:tabular-nums}
+.updated{color:var(--cyan); font-size:.72rem; margin-top:2px; font-variant-numeric:tabular-nums}
 .fetchRow{display:none; align-items:center; gap:6px; margin-top:3px; color:var(--cyan); font-size:.72rem; font-weight:600}
 .fetchRow.show{display:flex}
 .fetchRow .fd{display:inline-block; min-width:20px; text-align:left; letter-spacing:2px}
@@ -77,7 +77,7 @@ section{display:none} section.active{display:block}
 .stat .l{color:var(--mut); font-size:.68rem}
 .stat .v{font-size:.82rem; font-weight:600; margin-top:2px; font-variant-numeric:tabular-nums}
 .divider{height:1px; background:var(--bd); margin:12px 0}
-.secTitle{color:var(--dim); font-size:.82rem; font-weight:600; margin:16px 0 8px}
+.secTitle{color:var(--cyan); font-size:.82rem; font-weight:600; margin:16px 0 8px}
 .signalBox{
   background:var(--bgE); border:1px solid var(--bd); border-radius:16px;
   padding:18px; margin-top:12px; text-align:center;
@@ -451,16 +451,23 @@ function buildSignal(v,cfg){
   const histRising=m.hist!=null&&mhPrev!=null&&m.hist>mhPrev;
   const histFalling=m.hist!=null&&mhPrev!=null&&m.hist<mhPrev;
   let action="HOLD";
-  if(score>=cfg.buyScore&&regime>=0&&rising&&tfPos>=3&&histRising)action="BUY";
+  // BUY gate (score-driven): score≥buyScore AND regime not bear AND price above EMA10
+  // AND ≥2 of 5 trend-follow convictions agree. The histRising/EMA10-rising STRICT gates
+  // were dropped — they blocked the entire early rally regardless of buyScore, making the
+  // score slider useless. Now buyScore is the primary coverage control: lower it → more
+  // BUYs (incl. early-rally ones). regime+price>e10+tfPos≥2 stay as basic sanity.
+  if(score>=cfg.buyScore&&regime>=0&&e10!=null&&price>e10&&tfPos>=2)action="BUY";
   else if(score<=cfg.sellScore&&regime<=0&&falling&&tfNeg>=3&&histFalling)action="SELL";
   // EXHAUSTION SELL: a major top in a BULL/RANGE regime — bypasses the score (which
   // stays positive in a bull trend) to flag the top when ALL hold: price overextended
   // above EMA50 (>5%) AND MACD histogram declining AND the MACD LINE itself declining
   // (kills mid-rally pullback false sells where the line still rises) AND price rolled
-  // over below its 3-day high AND ≥2 overbought reads. Never conflicts with a BUY.
+  // over below its 3-day high AND ≥2 overbought reads. OVERRIDES a BUY: the relaxed BUY
+  // gate no longer requires histRising, so a BUY can coexist with the exhaustion's
+  // hist-falling — the top signal must win.
   const lineDn=m.macd!=null&&mlPrev!=null&&m.macd<mlPrev;
   const rolled=price<Math.max(...v.slice(-3))*0.997;
-  if(action!=="BUY"&&regime>=0&&e50!=null&&price>e50*1.05&&histFalling&&lineDn&&rolled){
+  if(regime>=0&&e50!=null&&price>e50*1.05&&histFalling&&lineDn&&rolled){
     const ob=(ind.rsi!=null&&ind.rsi>70?1:0)+(ind.stochK!=null&&ind.stochK>80?1:0)+(pctB!=null&&pctB>1?1:0)+(ind.cci!=null&&ind.cci>100?1:0);
     if(ob>=2)action="SELL";
   }
@@ -570,12 +577,12 @@ function renderPrice(){
    <div class="price"${(!_fetching&&liveTgju)?"":' style="color:var(--dim)"'}>${(live&&state.data.source==="live")?fmt(live.price):"—"}</div>
    <div class="fetchRow" id="fetchRow"><span class="fetchTxt">${state.lang==="fa"?"در حال به‌روزرسانی":"Updating"}</span><span class="fd" id="fetchDots"></span></div>
    <div class="row"><span class="change" style="color:${cc}">${live?(up?"▲":"▼")+" "+fmt(Math.abs(live.changePercent),2)+"%":"—"}</span></div>
-   <div class="updated">${t("price.lastUpdate")}: ${fmtHM(state.lastSuccess)}</div>
+   <div class="updated">${t("price.lastUpdate")}: ${fmtHM(state.lastSuccess||state.lastUpdate)}</div>
    <div class="divider"></div>
    <div class="stats">
-     <div class="stat"><div class="l">${state.lang==="fa"?"کمترین":"Low"}</div><div class="v" style="color:var(--red)">${live?fmt(live.low):"—"}</div></div>
-     <div class="stat"><div class="l">${state.lang==="fa"?"بیشترین":"High"}</div><div class="v" style="color:var(--green)">${live?fmt(live.high):"—"}</div></div>
-     <div class="stat"><div class="l">${t("price.date")}</div><div class="v" style="color:var(--cyan)">${fmtSiteTime(live&&live.dateFa)}</div></div>
+     <div class="stat"><div class="l" style="color:var(--red)">${state.lang==="fa"?"کمترین":"Low"}</div><div class="v" style="color:var(--red)">${live?fmt(live.low):"—"}</div></div>
+     <div class="stat"><div class="l" style="color:var(--green)">${state.lang==="fa"?"بیشترین":"High"}</div><div class="v" style="color:var(--green)">${live?fmt(live.high):"—"}</div></div>
+     <div class="stat"><div class="l" style="color:var(--cyan)">${t("price.date")}</div><div class="v" style="color:var(--cyan)">${fmtSiteTime(live&&live.dateFa)}</div></div>
    </div>`;
 }
 function renderBadge(sig){
@@ -631,9 +638,9 @@ function renderRange365(){
   const lo=Math.min(...lb), hi=Math.max(...lb), last=vals[vals.length-1];
   const pct=hi===lo?50:Math.max(0,Math.min(100,(last-lo)/(hi-lo)*100));
   const L=state.lang;
-  el.innerHTML=`<div class="rrow"><span style="color:var(--red)">${fmt(lo,0)}</span><span style="color:var(--mut);font-size:.68rem">${L==="fa"?"کمترین ۳۶۵ روز":"365d low"}</span></div>
+  el.innerHTML=`<div class="rrow"><span style="color:var(--red)">${fmt(lo,0)}</span><span style="color:var(--red);font-size:.68rem">${L==="fa"?"کمترین ۳۶۵ روز":"365d low"}</span></div>
     <div class="rbar"><div class="rfill" style="width:${pct}%"></div><div class="rmark" style="left:${pct}%"></div></div>
-    <div class="rrow" style="justify-content:flex-end"><span style="color:var(--mut);font-size:.68rem">${L==="fa"?"بیشترین ۳۶۵ روز":"365d high"}</span><span style="color:var(--green)">${fmt(hi,0)}</span></div>
+    <div class="rrow" style="justify-content:flex-end"><span style="color:var(--green);font-size:.68rem">${L==="fa"?"بیشترین ۳۶۵ روز":"365d high"}</span><span style="color:var(--green)">${fmt(hi,0)}</span></div>
     <div style="text-align:center;margin-top:6px;color:var(--cyan);font-size:.82rem">${L==="fa"?"جایگاه فعلی: ":"Current: "}${fmt(pct,0)}%</div>`;
 }
 
