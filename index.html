@@ -318,7 +318,7 @@ const I18N = {
   "settings.aboutText":"GoldTracker scrapes tgju.org for the 18-karat gram gold price and 365-day history, then computes RSI, Stochastic, MACD, Bollinger Bands, CCI, ADX/DI, ATR and EMA (20/50/200, golden/death cross) to produce a weighted buy/sell signal.",
   "settings.reset":"Reset to defaults","price.demo":"Demo data","price.updated":"Updated",
   "notif.title":"Alerts","notif.enable":"Background price alerts","notif.test":"Send test alert",
-  "notif.openSettings":"Notification settings","notif.monitoring":"Monitoring active · ~15 min in background, instant while app is open",
+  "notif.openSettings":"Notification settings","notif.monitoring":"Monitoring active · ~15 min in background, instant while app is open","notif.browserMonitoring":"Browser alerts on — fires on signal change while the tab is open",
   "notif.disabled":"Off — no background checks","notif.permNeeded":"⚠ Allow notifications for this app, otherwise alerts won't show.",
   "notif.lastCheck":"Last check","notif.lastSignal":"Last signal","notif.never":"never","notif.bridgeOnly":"Background alerts work only in the Android app.","notif.checkNow":"Check now","notif.checking":"Checking…","notif.computed":"Computed now","notif.error":"Error","notif.stale":"No recent check — alarm likely blocked (Doze / app force-stopped)","notif.neverChecked":"No check yet — tap 'Check now'","notif.batteryFix":"Battery optimization settings (Doze)","notif.batteryHint":"In the list, find GoldTracker and set it to \"Don't optimize\"" },
  fa:{ "app.title":"ردیاب طلا","app.subtitle":"طلای ۱۸ عیار • tgju.org",
@@ -344,7 +344,7 @@ const I18N = {
   "settings.aboutText":"GoldTracker داده‌ی قیمت طلای ۱۸ عیار و تاریخچه‌ی ۳۶۵ روزه را از tgju.org می‌خواند و با RSI، استوکاستیک، MACD، باندهای بولینگر، CCI، ADX/DI، ATR و EMA (۲۰/۵۰/۲۰۰ و تقاطع طلایی/مرگ)، یک سیگنال وزن‌دار خرید/فروش می‌سازد.",
   "settings.reset":"بازنشانی به پیش‌فرض","price.demo":"داده نمایشی","price.updated":"به‌روزرسانی",
   "notif.title":"هشدارها","notif.enable":"هشدار قیمت در پس‌زمینه","notif.test":"ارسال نوتیف تست",
-  "notif.openSettings":"تنظیمات نوتیفیکیشن","notif.monitoring":"پایش فعال · هر ~۱۵ دقیقه در پس‌زمینه · فوری وقتی اپ باز است",
+  "notif.openSettings":"تنظیمات نوتیفیکیشن","notif.monitoring":"پایش فعال · هر ~۱۵ دقیقه در پس‌زمینه · فوری وقتی اپ باز است","notif.browserMonitoring":"هشدارِ مرورگر روشن است — وقتی تب باز است، با تغییرِ سیگنال نوتیف می‌آید",
   "notif.disabled":"خاموش — بررسی پس‌زمینه انجام نمی‌شود","notif.permNeeded":"⚠ دسترسی نوتیفیکیشن را به برنامه بده، وگرنه هشدارها نمایش داده نمی‌شوند.",
   "notif.lastCheck":"آخرین بررسی","notif.lastSignal":"آخرین سیگنال","notif.never":"هنوز انجام نشده","notif.bridgeOnly":"هشدار پس‌زمینه فقط در اپ اندروید فعال است.","notif.checkNow":"بررسیِ الان","notif.checking":"در حال بررسی…","notif.computed":"سیگنالِ محاسبه‌شده","notif.error":"خطا","notif.stale":"بررسیِ اخیر انجام نشده — احتمالاً Doze یا بستنِ اجباریِ اپ، alarm را مسدود کرده","notif.neverChecked":"هنوز بررسی‌ای انجام نشده — «بررسیِ الان» را بزن","notif.batteryFix":"تنظیماتِ بهینه‌سازیِ باتری (Doze)","notif.batteryHint":"در لیست، GoldTracker را پیدا کن و «Don't optimize / بهینه‌سازی نشه» را انتخاب کن" }
 };
@@ -502,7 +502,7 @@ const PROXY_DEFAULT="https://plain1.enayati-farhad.workers.dev/";
 
 // ---------- state ----------
 const CUR_VER="4.1";
-const state={lang:"fa", tab:"dashboard", cfg:{...DEFAULTS}, range:90, refresh:30, proxyUrl:PROXY_DEFAULT, indicator:"ichimoku", ver:CUR_VER, data:DATA, lastUpdate: Date.parse(DATA.fetched_at)||Date.now(), lastSuccess:0};
+const state={lang:"fa", tab:"dashboard", cfg:{...DEFAULTS}, range:90, refresh:30, proxyUrl:PROXY_DEFAULT, indicator:"ichimoku", ver:CUR_VER, notifBrowserOn:false, data:DATA, lastUpdate: Date.parse(DATA.fetched_at)||Date.now(), lastSuccess:0};
 loadSettings();
 // Push the loaded signal config (incl. the migrated ±30 thresholds) into the
 // native notification engine on launch, so the background PriceCheckReceiver
@@ -527,7 +527,7 @@ function sanitizeHist(h){
   return out.length>=30?out:null;
 }
 function loadSettings(){
-  try{const s=JSON.parse(localStorage.getItem("goldtracker")||"{}");if(s.range)state.range=s.range;if(s.proxyUrl){state.proxyUrl=s.proxyUrl; if(state.proxyUrl==="https://plain-pine-6c41.enayati-farhad.workers.dev/"){state.proxyUrl=PROXY_DEFAULT; try{saveSettings()}catch(e){}}}if(s.indicator)state.indicator=s.indicator;if(s.ver===CUR_VER&&s.refresh!=null)state.refresh=s.refresh;
+  try{const s=JSON.parse(localStorage.getItem("goldtracker")||"{}");if(s.range)state.range=s.range;if(s.proxyUrl){state.proxyUrl=s.proxyUrl; if(state.proxyUrl==="https://plain-pine-6c41.enayati-farhad.workers.dev/"){state.proxyUrl=PROXY_DEFAULT; try{saveSettings()}catch(e){}}}if(s.indicator)state.indicator=s.indicator;if(s.ver===CUR_VER&&s.refresh!=null)state.refresh=s.refresh; if(s.notifBrowserOn!=null)state.notifBrowserOn=!!s.notifBrowserOn;
     // cfg migration: if the saved thresholds came from an older scoring model
     // (no matching _v), reset to the current defaults so the new weights/thresholds apply.
     state.cfg=(s.cfg&&s.cfg._v===CFG_VERSION)?{...DEFAULTS,...s.cfg}:{...DEFAULTS};
@@ -542,7 +542,7 @@ function loadSettings(){
     else{state.data={...DATA,history:DATA.history.map(c=>[c[0],c[1]])};try{localStorage.removeItem("goldtracker_data")}catch(e){}}
   }catch(e){state.data={...DATA,history:DATA.history.map(c=>[c[0],c[1]])}}
 }
-function saveSettings(){localStorage.setItem("goldtracker",JSON.stringify({cfg:state.cfg,range:state.range,refresh:state.refresh,proxyUrl:state.proxyUrl,indicator:state.indicator,ver:CUR_VER}));pushConfigToNative()}
+function saveSettings(){localStorage.setItem("goldtracker",JSON.stringify({cfg:state.cfg,range:state.range,refresh:state.refresh,proxyUrl:state.proxyUrl,indicator:state.indicator,notifBrowserOn:state.notifBrowserOn,ver:CUR_VER}));pushConfigToNative()}
 // persist the last live snapshot so the next open shows it instantly instead of the stale fixture
 function persistData(){try{const d=state.data;localStorage.setItem("goldtracker_data",JSON.stringify({source:d.source,live:d.live,history:d.history,lastUpdate:state.lastUpdate,lastSuccess:state.lastSuccess}))}catch(e){}}
 function pushConfigToNative(){try{if(window.Android&&Android.setSignalConfig){Android.setSignalConfig(state.cfg.rsiBuy|0,state.cfg.rsiSell|0,state.cfg.buyScore|0,state.cfg.sellScore|0)}if(window.Android&&Android.setProxyUrl){Android.setProxyUrl(state.proxyUrl||"")}}catch(e){}}
@@ -551,7 +551,7 @@ function applyLang(){document.documentElement.lang=state.lang;document.documentE
 function setTab(tab){state.tab=tab;document.querySelectorAll("section").forEach(s=>s.classList.toggle("active",s.id===tab));document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.tab===tab));window.scrollTo(0,0);
   // The chart canvas is drawn into a hidden element on first load (clientWidth=0),
   // so the initial draw is blank. Redraw it once the chart tab is actually visible.
-  if(tab==="chart"){const redraw=()=>{const s=buildSignal(state.data.history.map(c=>c[1]),state.cfg);renderChartHint();renderChart();renderLegend();renderChartSummary(s)};requestAnimationFrame(redraw);setTimeout(redraw,60)}}
+  if(tab==="chart"){const redraw=()=>{const s=buildSignal(effectiveVals(),state.cfg);renderChartHint();renderChart();renderLegend();renderChartSummary(s)};requestAnimationFrame(redraw);setTimeout(redraw,60)}}
 
 // ---------- rendering ----------
 // Foreground fast-path for signal notifications: the web app recomputes the
@@ -571,11 +571,42 @@ function maybeNotifyWeb(sig){
     if(window.Android&&Android.isNotificationsEnabled&&Android.isNotificationsEnabled()&&Android.postSignalFromWeb){
       const reasons=Array.isArray(sig.reasons)?sig.reasons.join("\n"):(sig.reasons||"");
       Android.postSignalFromWeb(sig.action, sig.score|0, sig.price||0, (sig.rsi==null?-1:sig.rsi), reasons);
+    }else if(state.notifBrowserOn){
+      postBrowserNotif(sig);
     }
   }catch(e){}
 }
+// Browser Web Notification (PWA without the Android bridge). Fires on a signal
+// transition while the tab is open + the user granted notification permission.
+function postBrowserNotif(sig){
+  try{
+    if(!("Notification" in window)||Notification.permission!=="granted")return;
+    const map={BUY:"📈 سیگنال خرید طلا",SELL:"📉 سیگنال فروش طلا",HOLD:"⏸ سیگنال طلا به نگه‌داری تغییر کرد"};
+    const title=map[sig.action]||"سیگنال طلا";
+    const price=sig.price?faDigits(fmt(sig.price,0))+" ریال":"";
+    const rsi=sig.rsi!=null?" | RSI "+fmt(sig.rsi,1):"";
+    const body="score "+(sig.score>0?"+":"")+sig.score+(price?"\nقیمت: "+price:"")+rsi;
+    const n=new Notification(title,{body,tag:"gold-signal"});
+    n.onclick=()=>{window.focus();n.close()};
+  }catch(e){}
+}
+// Indicator input series for scoring: the daily history closes with the LIVE
+// price merged in as the running "today" close, so RSI/MACD/EMA/score react to
+// intraday price moves (each refresh) instead of only once per day when a new
+// daily close lands. Deterministic given (history + live price) → identical on
+// every device for the same live tick. state.data.history itself is NOT mutated
+// (stays the stable daily closes); only the scoring series sees the live price.
+function effectiveVals(){
+  const h=state.data.history; const n=h.length; if(!n)return [];
+  const base=h.map(c=>c[1]);
+  const lp=state.data.live&&state.data.live.price;
+  if(!lp||lp<=0)return base;
+  const lastDay=Math.floor((h[n-1][0]||0)/86400000);
+  if(lastDay>=Math.floor(Date.now()/86400000)){ base[base.length-1]=lp; return base; }
+  return [...base, lp];
+}
 function render(){
-  const vals=state.data.history.map(c=>c[1]);
+  const vals=effectiveVals();
   const sig=vals.length>=30?buildSignal(vals,state.cfg):null;
   if(sig) maybeNotifyWeb(sig);
   renderHeader();renderBanner();renderPrice(sig);renderBadge(sig);
@@ -1007,11 +1038,41 @@ function renderNotif(){
   const testBtn=document.getElementById("notifTest");
   const setBtn=document.getElementById("notifSet");
   const bridge = !!(window.Android && Android.isNotificationsEnabled);
-  if(!bridge){
-    // browser / preview: show the card but explain it only works in the app
+  const browser = !bridge && ("Notification" in window);
+  if(!bridge && !browser){
+    // very old browser / preview with no Notification API at all
     toggle.disabled=true; toggle.checked=false;
     statusEl.innerHTML=`<span class="warn">${t("notif.bridgeOnly")}</span>`;
     testBtn.disabled=true; setBtn.disabled=true;
+    return;
+  }
+  if(browser){
+    // PWA without the Android bridge: browser Web Notifications. Ask permission
+    // once (when the user flips the toggle on); afterwards fire a notification on
+    // every signal transition while the tab is open. The auto-refresh (~30s)
+    // keeps the signal live while the tab is open; no background push without a
+    // server, but this matches the "browser asks once, then notifies" pattern.
+    const perm=Notification.permission;
+    toggle.disabled=false;
+    toggle.checked=state.notifBrowserOn && perm==="granted";
+    toggle.onchange=async ()=>{
+      if(toggle.checked){
+        const r=await Notification.requestPermission();
+        state.notifBrowserOn=(r==="granted");
+      }else{ state.notifBrowserOn=false; }
+      saveSettings(); renderNotif();
+    };
+    testBtn.disabled=!state.notifBrowserOn;
+    testBtn.onclick=()=>{ if(state.notifBrowserOn&&Notification.permission==="granted"){try{new Notification("✅ نوتیف تست",{body:state.lang==="fa"?"اگر این را می‌بینی، هشدارهای مرورگر درست کار می‌کنند. با تغییرِ سیگنال، همین‌جا نوتیف می‌آید.":"Browser alerts work — you'll be notified on signal change.",tag:"gold-test"})}catch(e){}} };
+    setBtn.disabled=true;
+    const nowBtn=document.getElementById("notifNow");
+    if(nowBtn){ nowBtn.disabled=false; nowBtn.textContent=t("notif.checkNow"); nowBtn.onclick=()=>{fetchLive(false)}; }
+    const parts=[];
+    if(!state.notifBrowserOn) parts.push(`<span class="warn">${t("notif.disabled")}</span>`);
+    else if(perm!=="granted") parts.push(`<span class="warn">${t("notif.permNeeded")}</span>`);
+    else parts.push(`<span class="ok">${t("notif.browserMonitoring")}</span>`);
+    parts.push(`${t("notif.lastSignal")}: <span class="sig">${actionLabel(state.lastWebAction||"—")}</span>`);
+    statusEl.innerHTML=parts.join("<br>");
     return;
   }
   let st={enabled:false,lastCheck:0,label:"—",price:0,rsi:-1};
