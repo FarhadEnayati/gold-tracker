@@ -146,7 +146,10 @@ canvas{display:block; width:100%; max-width:100%; height:auto; touch-action:none
 .btn{width:32px; height:32px; border-radius:8px; background:var(--bgE2); border:1px solid var(--bd); color:var(--cyan); font-size:1.1rem; font-weight:700; cursor:pointer; display:grid; place-items:center}
 .sv{min-width:34px; text-align:center; font-weight:700; font-variant-numeric:tabular-nums}
 .about{color:var(--dim); font-size:.78rem; line-height:1.6}
-.reset{display:block; width:100%; padding:12px; border-radius:10px; background:var(--bgE); border:1px solid var(--sell); color:var(--sell); font-weight:700; cursor:pointer}
+.reset{display:block; width:100%; padding:12px; border-radius:10px; background:var(--bgE); border:1px solid var(--sell); color:var(--sell); font-weight:700; cursor:pointer; transition:background .12s, transform .08s, border-color .12s}
+.reset:hover{background:rgba(255,77,109,.14); border-color:#ff6b85}
+.reset:active{transform:translateY(1px); background:rgba(255,77,109,.24)}
+.reset.flashed{background:var(--green); border-color:var(--green); color:#0a0e1a}
 .srcStatus{color:var(--green); font-size:.78rem; margin-top:6px}
 .proxyInput{width:100%; box-sizing:border-box; background:var(--bgE2); border:1px solid var(--bd); color:var(--fg); border-radius:8px; padding:9px 10px; font-size:.82rem; font-family:inherit; direction:ltr; text-align:left}
 .proxyInput:focus{outline:none; border-color:var(--cyan)}
@@ -315,7 +318,7 @@ const I18N = {
   "settings.aboutText":"GoldTracker scrapes tgju.org for the 18-karat gram gold price and 365-day history, then computes RSI, Stochastic, MACD, Bollinger Bands, CCI, ADX/DI, ATR and EMA (20/50/200, golden/death cross) to produce a weighted buy/sell signal.",
   "settings.reset":"Reset to defaults","price.demo":"Demo data","price.updated":"Updated",
   "notif.title":"Alerts","notif.enable":"Background price alerts","notif.test":"Send test alert",
-  "notif.openSettings":"Notification settings","notif.monitoring":"Monitoring active · checks every ~15 min",
+  "notif.openSettings":"Notification settings","notif.monitoring":"Monitoring active · ~15 min in background, instant while app is open",
   "notif.disabled":"Off — no background checks","notif.permNeeded":"⚠ Allow notifications for this app, otherwise alerts won't show.",
   "notif.lastCheck":"Last check","notif.lastSignal":"Last signal","notif.never":"never","notif.bridgeOnly":"Background alerts work only in the Android app.","notif.checkNow":"Check now","notif.checking":"Checking…","notif.computed":"Computed now","notif.error":"Error","notif.stale":"No recent check — alarm likely blocked (Doze / app force-stopped)","notif.neverChecked":"No check yet — tap 'Check now'","notif.batteryFix":"Battery optimization settings (Doze)","notif.batteryHint":"In the list, find GoldTracker and set it to \"Don't optimize\"" },
  fa:{ "app.title":"ردیاب طلا","app.subtitle":"طلای ۱۸ عیار • tgju.org",
@@ -341,7 +344,7 @@ const I18N = {
   "settings.aboutText":"GoldTracker داده‌ی قیمت طلای ۱۸ عیار و تاریخچه‌ی ۳۶۵ روزه را از tgju.org می‌خواند و با RSI، استوکاستیک، MACD، باندهای بولینگر، CCI، ADX/DI، ATR و EMA (۲۰/۵۰/۲۰۰ و تقاطع طلایی/مرگ)، یک سیگنال وزن‌دار خرید/فروش می‌سازد.",
   "settings.reset":"بازنشانی به پیش‌فرض","price.demo":"داده نمایشی","price.updated":"به‌روزرسانی",
   "notif.title":"هشدارها","notif.enable":"هشدار قیمت در پس‌زمینه","notif.test":"ارسال نوتیف تست",
-  "notif.openSettings":"تنظیمات نوتیفیکیشن","notif.monitoring":"پایش فعال · هر ~۱۵ دقیقه بررسی می‌شود",
+  "notif.openSettings":"تنظیمات نوتیفیکیشن","notif.monitoring":"پایش فعال · هر ~۱۵ دقیقه در پس‌زمینه · فوری وقتی اپ باز است",
   "notif.disabled":"خاموش — بررسی پس‌زمینه انجام نمی‌شود","notif.permNeeded":"⚠ دسترسی نوتیفیکیشن را به برنامه بده، وگرنه هشدارها نمایش داده نمی‌شوند.",
   "notif.lastCheck":"آخرین بررسی","notif.lastSignal":"آخرین سیگنال","notif.never":"هنوز انجام نشده","notif.bridgeOnly":"هشدار پس‌زمینه فقط در اپ اندروید فعال است.","notif.checkNow":"بررسیِ الان","notif.checking":"در حال بررسی…","notif.computed":"سیگنالِ محاسبه‌شده","notif.error":"خطا","notif.stale":"بررسیِ اخیر انجام نشده — احتمالاً Doze یا بستنِ اجباریِ اپ، alarm را مسدود کرده","notif.neverChecked":"هنوز بررسی‌ای انجام نشده — «بررسیِ الان» را بزن","notif.batteryFix":"تنظیماتِ بهینه‌سازیِ باتری (Doze)","notif.batteryHint":"در لیست، GoldTracker را پیدا کن و «Don't optimize / بهینه‌سازی نشه» را انتخاب کن" }
 };
@@ -493,10 +496,13 @@ const ACOLOR={BUY:"var(--buy)",SELL:"var(--sell)",LEAN_BUY:"var(--lbuy)",LEAN_SE
 // less-cluttered arrows, comparable hit-rate. User can lower for more signals.
 const CFG_VERSION=6;
 const DEFAULTS={rsiBuy:30,rsiSell:70,buyScore:40,sellScore:-40,_v:CFG_VERSION};
+// Personal Cloudflare Worker that relays tgju.org live prices (bypasses CORS).
+// The proxyUrl default — also restored by the "Reset to defaults" button.
+const PROXY_DEFAULT="https://plain1.enayati-farhad.workers.dev/";
 
 // ---------- state ----------
 const CUR_VER="4.1";
-const state={lang:"fa", tab:"dashboard", cfg:{...DEFAULTS}, range:90, refresh:30, proxyUrl:"https://plain1.enayati-farhad.workers.dev/", indicator:"ichimoku", ver:CUR_VER, data:DATA, lastUpdate: Date.parse(DATA.fetched_at)||Date.now(), lastSuccess:0};
+const state={lang:"fa", tab:"dashboard", cfg:{...DEFAULTS}, range:90, refresh:30, proxyUrl:PROXY_DEFAULT, indicator:"ichimoku", ver:CUR_VER, data:DATA, lastUpdate: Date.parse(DATA.fetched_at)||Date.now(), lastSuccess:0};
 loadSettings();
 // Push the loaded signal config (incl. the migrated ±30 thresholds) into the
 // native notification engine on launch, so the background PriceCheckReceiver
@@ -521,7 +527,7 @@ function sanitizeHist(h){
   return out.length>=30?out:null;
 }
 function loadSettings(){
-  try{const s=JSON.parse(localStorage.getItem("goldtracker")||"{}");if(s.range)state.range=s.range;if(s.proxyUrl){state.proxyUrl=s.proxyUrl; if(state.proxyUrl==="https://plain-pine-6c41.enayati-farhad.workers.dev/"){state.proxyUrl="https://plain1.enayati-farhad.workers.dev/"; try{saveSettings()}catch(e){}}}if(s.indicator)state.indicator=s.indicator;if(s.ver===CUR_VER&&s.refresh!=null)state.refresh=s.refresh;
+  try{const s=JSON.parse(localStorage.getItem("goldtracker")||"{}");if(s.range)state.range=s.range;if(s.proxyUrl){state.proxyUrl=s.proxyUrl; if(state.proxyUrl==="https://plain-pine-6c41.enayati-farhad.workers.dev/"){state.proxyUrl=PROXY_DEFAULT; try{saveSettings()}catch(e){}}}if(s.indicator)state.indicator=s.indicator;if(s.ver===CUR_VER&&s.refresh!=null)state.refresh=s.refresh;
     // cfg migration: if the saved thresholds came from an older scoring model
     // (no matching _v), reset to the current defaults so the new weights/thresholds apply.
     state.cfg=(s.cfg&&s.cfg._v===CFG_VERSION)?{...DEFAULTS,...s.cfg}:{...DEFAULTS};
@@ -548,9 +554,30 @@ function setTab(tab){state.tab=tab;document.querySelectorAll("section").forEach(
   if(tab==="chart"){const redraw=()=>{const s=buildSignal(state.data.history.map(c=>c[1]),state.cfg);renderChartHint();renderChart();renderLegend();renderChartSummary(s)};requestAnimationFrame(redraw);setTimeout(redraw,60)}}
 
 // ---------- rendering ----------
+// Foreground fast-path for signal notifications: the web app recomputes the
+// signal on every price refresh (~30s while open). The moment the composite
+// action TRANSITIONS (BUY/SELL/HOLD), we tell the native bridge to post the
+// alert IMMEDIATELY — bypassing the 15-min AlarmManager wait + Doze deferral —
+// using the signal the user actually sees on screen. Native updates its
+// last_action so the next background alarm won't duplicate the alert. No-op
+// when notifications are off, the bridge is absent, or this is the first
+// compute after (re)load (so opening the app never fires a stale alert).
+function maybeNotifyWeb(sig){
+  if(!sig||!sig.action)return;
+  const prev=state.lastWebAction;
+  state.lastWebAction=sig.action;
+  if(prev==null||prev===sig.action)return;
+  try{
+    if(window.Android&&Android.isNotificationsEnabled&&Android.isNotificationsEnabled()&&Android.postSignalFromWeb){
+      const reasons=Array.isArray(sig.reasons)?sig.reasons.join("\n"):(sig.reasons||"");
+      Android.postSignalFromWeb(sig.action, sig.score|0, sig.price||0, (sig.rsi==null?-1:sig.rsi), reasons);
+    }
+  }catch(e){}
+}
 function render(){
   const vals=state.data.history.map(c=>c[1]);
   const sig=vals.length>=30?buildSignal(vals,state.cfg):null;
+  if(sig) maybeNotifyWeb(sig);
   renderHeader();renderBanner();renderPrice(sig);renderBadge(sig);
   renderMarketState(sig);renderPerf();renderRange365();
   renderChartHint();renderIndToggle();renderChart();renderLegend(sig);renderChartSummary(sig);
@@ -684,7 +711,7 @@ function chartCache(){
     else if(sigs[k]==="SELL"){if(k-ls<cd)sigs[k]="HOLD";else ls=k}
   }
   // a new data fetch (history ref change) invalidates the held price line
-  if(state._cc&&state._cc.ref!==full) state.chartLine=null;
+  if(state._cc&&state._cc.ref!==full){ state.chartLine=null; state.chartHover=null; }
   const cc={ref:full,cfgSig,fullVals,N:fullVals.length,
     e20f:emaSeries(fullVals,20),e50f:emaSeries(fullVals,50),e200f:emaSeries(fullVals,200),
     bollF:bollSeries(fullVals),ichi:ichimokuSeries(fullVals),sigs};
@@ -833,6 +860,31 @@ function renderChart(){
         ctx.fillStyle="#11192a";ctx.textAlign="center";ctx.textBaseline="top";ctx.fillText(dl,x,padT+ih+3)}}
     }
   }
+  // hover crosshair: transient cyan line following the mouse (desktop/preview).
+  // Drawn AFTER the persistent yellow line so it sits on top; cleared on mouseleave.
+  const ch=state.chartHover;
+  if(ch&&ch.fullIndex!=null){
+    const sloth=ch.fullIndex-startFull;
+    if(sloth>=0&&sloth<M){
+      const xh=X(sloth);
+      ctx.strokeStyle="rgba(34,227,212,.7)";ctx.lineWidth=1;ctx.setLineDash([4,4]);
+      ctx.beginPath();ctx.moveTo(xh,padT);ctx.lineTo(xh,padT+ih);ctx.stroke();
+      const hh=state.data.history[ch.fullIndex];
+      if(hh){const d=new Date(hh[0]);if(!isNaN(d.getTime())){const dl=faDigits((d.getMonth()+1)+"/"+d.getDate());
+        ctx.font="9px monospace";const dw=ctx.measureText(dl).width+6;
+        ctx.fillStyle="#22e3d4";ctx.fillRect(xh-dw/2,padT+ih+2,dw,12);
+        ctx.fillStyle="#11192a";ctx.textAlign="center";ctx.textBaseline="top";ctx.fillText(dl,xh,padT+ih+3)}}
+      ctx.setLineDash([]);
+    }
+    const yh=Y(ch.price);
+    if(yh>=padT&&yh<=padT+ih){
+      ctx.strokeStyle="rgba(34,227,212,.7)";ctx.lineWidth=1;ctx.setLineDash([4,4]);
+      ctx.beginPath();ctx.moveTo(padL,yh);ctx.lineTo(W-padR,yh);ctx.stroke();ctx.setLineDash([]);
+      const tag=fmt(ch.price,0);ctx.font="9px monospace";
+      ctx.fillStyle="#22e3d4";ctx.fillRect(W-padR,yh-7,padR,14);
+      ctx.fillStyle="#11192a";ctx.textAlign="right";ctx.textBaseline="middle";ctx.fillText(tag,W-3,yh);
+    }
+  }
 }
 function renderLegend(sig){
   const cc=chartCache(); const full=cc.fullVals; const li=full.length-1;
@@ -924,7 +976,18 @@ function renderSettings(){
   rs.innerHTML=ro.map(([v,l])=>`<div class="seg ${state.refresh===v?"on":""}" data-v="${v}">${t(l)}</div>`).join("");
   rs.querySelectorAll(".seg").forEach(s=>s.onclick=()=>{state.refresh=+s.dataset.v;saveSettings();renderSettings();autoRefreshCycle()});
   const pi=document.getElementById("proxyInput"); if(pi){pi.value=state.proxyUrl||""; pi.onchange=()=>{let v=pi.value.trim(); if(v&&!/^https?:\/\//i.test(v))v="https://"+v; state.proxyUrl=v; pi.value=v; saveSettings(); renderLiveBadge(); fetchLive(false)}}
-  document.querySelector(".reset").onclick=()=>{state.cfg={...DEFAULTS};saveSettings();render()};
+  document.querySelector(".reset").onclick=()=>{
+    state.cfg={...DEFAULTS}; state.refresh=30; state.indicator="ichimoku";
+    state.range=90; state.chartView=null; state.chartLine=null; state.chartHover=null;
+    state.proxyUrl=PROXY_DEFAULT;
+    saveSettings(); render(); fetchLive(false);
+    const b=document.querySelector(".reset"); if(b){
+      b.classList.add("flashed");
+      const orig=t("settings.reset");
+      b.textContent=state.lang==="fa"?"بازنشانی شد ✓":"Reset ✓";
+      setTimeout(()=>{b.classList.remove("flashed"); b.textContent=orig},1100);
+    }
+  };
   document.getElementById("defaultsNote").textContent=`defaults: rsi ${DEFAULTS.rsiBuy}/${DEFAULTS.rsiSell}, score ${DEFAULTS.buyScore}/${DEFAULTS.sellScore}`;
 }
 // LIVE/CACHED/OFFLINE status, derived from data source + age of last update.
@@ -1367,6 +1430,15 @@ window.addEventListener("resize",()=>{renderChart()})
     const s=Math.round((lx-cm.padL)/cm.iw*(cm.M-1));
     const fi=Math.max(0,Math.min(N()-1,cm.startFull+s));
     state.chartLine={price,fullIndex:fi}; redraw();};
+  // hover crosshair (desktop): same coord math as the held line, but writes a
+  // SEPARATE state.chartHover so it doesn't overwrite a click-placed yellow line.
+  // Bounded to the plot area; clears when the cursor leaves that area or the canvas.
+  const setHoverFromXY=(x,y)=>{const cm=state._chartMap;if(!cm)return;
+    const rect=cv.getBoundingClientRect();const lx=x-rect.left, ly=y-rect.top;
+    if(lx<cm.padL||lx>cm.padL+cm.iw||ly<cm.padT||ly>cm.padT+cm.ih){if(state.chartHover){state.chartHover=null;redraw();}return}
+    const frac=Math.max(0,Math.min(1,1-(ly-cm.padT)/cm.ih));const price=cm.mn+frac*(cm.mx-cm.mn);
+    const s=Math.round((lx-cm.padL)/cm.iw*(cm.M-1));const fi=Math.max(0,Math.min(N()-1,cm.startFull+s));
+    state.chartHover={price,fullIndex:fi}; redraw();};
   cv.addEventListener("touchstart",e=>{
     if(state.tab!=="chart")return;
     if(e.touches.length===2){clearLP();pinch={d0:tdist(e),c0:state.chartView?state.chartView.count:90};drag=null;lpMode=false;}
@@ -1422,6 +1494,13 @@ window.addEventListener("resize",()=>{renderChart()})
     if(!mLPmode && !mMoved){ setLineFromXY(e.clientX,e.clientY); }   // a click (no drag) places the line
     md=null; mLPmode=false; mMoved=false;
   });
+  // --- mouse hover: transient cyan crosshair following the cursor (no click) ---
+  cv.addEventListener("mousemove",e=>{
+    if(state.tab!=="chart")return;
+    if(md||mLPmode)return;            // a drag or long-press line is in charge — let it run
+    setHoverFromXY(e.clientX,e.clientY);
+  });
+  cv.addEventListener("mouseleave",()=>{ if(state.chartHover){state.chartHover=null;redraw();} });
 })();
 </script>
 </body>
