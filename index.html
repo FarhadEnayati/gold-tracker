@@ -605,9 +605,25 @@ async function browserNotify(title, body, tag){
   const opts={body, tag:tag||("gt-"+Date.now()), requireInteraction:false};
   try{
     if("serviceWorker" in navigator){
-      const reg=await Promise.race([navigator.serviceWorker.ready, new Promise(r=>setTimeout(()=>r(null),7000))]);
-      if(reg&&reg.showNotification){ reg.showNotification(title,opts); return {ok:true}; }
+      // Use getRegistration() (matches the diagnostic). A registration can exist
+      // BEFORE navigator.serviceWorker.ready resolves — and ready only fires when
+      // a worker is ACTIVE, so the old ready-only wait timed out (7s) on a
+      // registered-but-still-activating SW, then fell back to new Notification()
+      // which throws on Android Chrome. If no registration exists yet, register
+      // sw.js, then wait up to 5s for activation before calling showNotification.
+      let reg=await navigator.serviceWorker.getRegistration();
+      if(!reg){ try{ reg=await navigator.serviceWorker.register("sw.js"); }catch(e){ return {ok:false,reason:"regfail: "+((e&&e.message)||String(e))}; } }
+      if(reg && !reg.active){
+        try{ await Promise.race([navigator.serviceWorker.ready, new Promise(r=>setTimeout(()=>r(null),5000))]); }catch(e){}
+      }
+      if(reg && reg.showNotification){
+        // AWAIT showNotification so an async rejection is captured as the reason
+        // instead of returning a false {ok:true} (silent failure).
+        await reg.showNotification(title,opts);
+        return {ok:true};
+      }
     }
+    // fallback: new Notification (desktop only; throws on Android Chrome/iOS).
     const n=new Notification(title,opts);
     n.onclick=()=>{try{window.focus();n.close()}catch(e){}};
     return {ok:true};
@@ -1156,7 +1172,8 @@ function renderNotif(){
         if(res.ok){ flash("ok", fa?"نوتیفِ تست ارسال شد. ✅":"Test notification sent."); }
         else{
           const d=await notifDiagnose();
-          const swState=(d.swReg && d.swReg!=="timeout")?(fa?"ثبت‌شده ✓":"registered ✓"):(d.swErr?(fa?"خطا (sw.js؟)":"error (sw.js?)"):(fa?"ثبت نشده":"not registered"));
+          const swOk = d.swReg && d.swReg!=="timeout";
+          const swState=swOk?(fa?"ثبت‌شده ✓":"registered ✓"):(d.swErr?(fa?"خطا (sw.js؟)":"error (sw.js?)"):(fa?"ثبت نشده":"not registered"));
           const lines=fa?[
             "نوتیف ارسال نشد — گزارشِ وضعیت:",
             "• مبدا: "+d.origin,
@@ -1170,8 +1187,10 @@ function renderNotif(){
             "• permission: "+d.perm,
             "• service worker: "+swState
           ];
-          if(d.swErr) lines.push("• "+(fa?"خطا: ":"error: ")+d.swErr);
-          lines.push(fa?"→ فایلِ sw.js را کنارِ HTML روی هاست بذار + روی HTTPS باز کن.":"→ deploy sw.js next to the HTML + open on HTTPS.");
+          if(d.swErr) lines.push("• "+(fa?"خطای ثبتِ SW: ":"SW reg error: ")+d.swErr);
+          if(res.reason) lines.push("• "+(fa?"دلیلِ شکست: ":"failure reason: ")+res.reason);
+          const hint = !swOk ? (fa?"→ فایلِ sw.js را کنارِ HTML روی هاست بذار + روی HTTPS باز کن.":"→ deploy sw.js next to the HTML + open on HTTPS.") : (fa?"→ SW ثبت‌شده است ولی نمایش ناموفق بود. صفحه را یک‌بار reload کن و دوباره تست بزن؛ اگر پابرجا بود، متنِ «دلیل شکست» را برایم بفرست.":"→ SW is registered but display failed. Reload the page and retry; if it persists, send the 'failure reason' text.");
+          lines.push(hint);
           flash("warn", lines.join("<br>"));
         }
       }catch(e){ flash("warn",(fa?"خطا: ":"Error: ")+(e&&e.message||e)); }
