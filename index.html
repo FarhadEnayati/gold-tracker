@@ -504,6 +504,11 @@ const PROXY_DEFAULT="https://plain1.enayati-farhad.workers.dev/";
 const CUR_VER="4.1";
 const state={lang:"fa", tab:"dashboard", cfg:{...DEFAULTS}, range:90, refresh:30, proxyUrl:PROXY_DEFAULT, indicator:"ichimoku", ver:CUR_VER, notifBrowserOn:false, data:DATA, lastUpdate: Date.parse(DATA.fetched_at)||Date.now(), lastSuccess:0};
 loadSettings();
+// Register the PWA service worker (sw.js) so browser notifications can use
+// registration.showNotification() — required on iOS Safari 16.4+, more reliable
+// on Android Chrome. Skipped inside the Android APK (the native bridge handles
+// notifications there; a WebView can't register a SW anyway). Failure is silent.
+if(!window.Android && "serviceWorker" in navigator){ try{ navigator.serviceWorker.register("sw.js").catch(()=>{}) }catch(e){} }
 // Push the loaded signal config (incl. the migrated ±30 thresholds) into the
 // native notification engine on launch, so the background PriceCheckReceiver
 // computes signals with the SAME thresholds the user sees — not a stale ±60
@@ -578,17 +583,33 @@ function maybeNotifyWeb(sig){
 }
 // Browser Web Notification (PWA without the Android bridge). Fires on a signal
 // transition while the tab is open + the user granted notification permission.
-function postBrowserNotif(sig){
+// Unified browser notification: prefers the Service Worker API
+// (registration.showNotification — works on iOS Safari 16.4+, Android Chrome,
+// desktop) and falls back to the page-level new Notification() when no SW is
+// active. Returns true if a notification was actually posted. Caller must
+// ensure Notification.permission === "granted" first.
+async function browserNotify(title, body, tag){
+  if(!("Notification" in window)||Notification.permission!=="granted")return false;
+  const opts={body, tag:tag||("gt-"+Date.now()), requireInteraction:false};
   try{
-    if(!("Notification" in window)||Notification.permission!=="granted")return;
-    const map={BUY:"📈 سیگنال خرید طلا",SELL:"📉 سیگنال فروش طلا",HOLD:"⏸ سیگنال طلا به نگه‌داری تغییر کرد"};
-    const title=map[sig.action]||"سیگنال طلا";
-    const price=sig.price?faDigits(fmt(sig.price,0))+" ریال":"";
-    const rsi=sig.rsi!=null?" | RSI "+fmt(sig.rsi,1):"";
-    const body="score "+(sig.score>0?"+":"")+sig.score+(price?"\nقیمت: "+price:"")+rsi;
-    const n=new Notification(title,{body,tag:"gold-signal"});
-    n.onclick=()=>{window.focus();n.close()};
-  }catch(e){}
+    if("serviceWorker" in navigator){
+      // navigator.serviceWorker.ready never resolves if no SW is registered, so
+      // race it with a short timeout and fall back to new Notification().
+      const reg=await Promise.race([navigator.serviceWorker.ready, new Promise(r=>setTimeout(()=>r(null),1500))]);
+      if(reg&&reg.showNotification){ reg.showNotification(title,opts); return true; }
+    }
+    const n=new Notification(title,opts);
+    n.onclick=()=>{try{window.focus();n.close()}catch(e){}};
+    return true;
+  }catch(e){ return false; }
+}
+function postBrowserNotif(sig){
+  const map={BUY:"📈 سیگنال خرید طلا",SELL:"📉 سیگنال فروش طلا",HOLD:"⏸ سیگنال طلا به نگه‌داری تغییر کرد"};
+  const title=map[sig.action]||"سیگنال طلا";
+  const price=sig.price?faDigits(fmt(sig.price,0))+" ریال":"";
+  const rsi=sig.rsi!=null?" | RSI "+fmt(sig.rsi,1):"";
+  const body="score "+(sig.score>0?"+":"")+sig.score+(price?"\nقیمت: "+price:"")+rsi;
+  browserNotify(title, body, "gold-signal");
 }
 // Indicator input series for scoring: the daily history closes with the LIVE
 // price merged in as the running "today" close, so RSI/MACD/EMA/score react to
@@ -1062,8 +1083,27 @@ function renderNotif(){
       }else{ state.notifBrowserOn=false; }
       saveSettings(); renderNotif();
     };
-    testBtn.disabled=!state.notifBrowserOn;
-    testBtn.onclick=()=>{ if(state.notifBrowserOn&&Notification.permission==="granted"){try{new Notification("✅ نوتیف تست",{body:state.lang==="fa"?"اگر این را می‌بینی، هشدارهای مرورگر درست کار می‌کنند. با تغییرِ سیگنال، همین‌جا نوتیف می‌آید.":"Browser alerts work — you'll be notified on signal change.",tag:"gold-test"})}catch(e){}} };
+    testBtn.disabled=false;
+    testBtn.onclick=async ()=>{
+      // Self-sufficient: requests permission if not yet granted (so the test
+      // works even if the user allowed notifications via browser settings but
+      // never flipped our toggle), then posts via browserNotify (SW API on
+      // mobile/iOS, new Notification() elsewhere) and shows visible feedback
+      // — never silent.
+      const flash=(cls,msg)=>{ statusEl.innerHTML=`<span class="${cls}">${msg}</span>`; setTimeout(renderNotif,4500); };
+      try{
+        if(!("Notification" in window)){ flash("warn", state.lang==="fa"?"این مرورگر از نوتیفیکیشن پشتیبانی نمی‌کند.":"This browser doesn't support notifications."); return; }
+        if(Notification.permission!=="granted"){
+          const r=await Notification.requestPermission();
+          if(r!=="granted"){ flash("warn", t("notif.permNeeded")); return; }
+          state.notifBrowserOn=true; saveSettings();
+        }
+        const title="✅ "+(state.lang==="fa"?"نوتیف تست":"Test alert");
+        const body=state.lang==="fa"?"اگر این را می‌بینی، هشدارهای مرورگر درست کار می‌کنند. با تغییرِ سیگنال، همین‌جا نوتیف می‌آید.":"Browser alerts work — you'll be notified on signal change.";
+        const ok=await browserNotify(title, body, "gold-test-"+Date.now());
+        flash(ok?"ok":"warn", ok?(state.lang==="fa"?"نوتیفِ تست ارسال شد. ✅":"Test notification sent."):(state.lang==="fa"?"نوتیف ارسال نشد — روی iOS Safari یا HTTP کار نمی‌کند؛ روی HTTPS/localhost امتحان کن.":"Notif failed — needs HTTPS/localhost (iOS Safari needs the service worker)."));
+      }catch(e){ flash("warn",(state.lang==="fa"?"خطا: ":"Error: ")+(e&&e.message||e)); }
+    };
     setBtn.disabled=true;
     const nowBtn=document.getElementById("notifNow");
     if(nowBtn){
