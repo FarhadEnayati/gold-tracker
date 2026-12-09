@@ -1066,7 +1066,21 @@ function renderNotif(){
     testBtn.onclick=()=>{ if(state.notifBrowserOn&&Notification.permission==="granted"){try{new Notification("✅ نوتیف تست",{body:state.lang==="fa"?"اگر این را می‌بینی، هشدارهای مرورگر درست کار می‌کنند. با تغییرِ سیگنال، همین‌جا نوتیف می‌آید.":"Browser alerts work — you'll be notified on signal change.",tag:"gold-test"})}catch(e){}} };
     setBtn.disabled=true;
     const nowBtn=document.getElementById("notifNow");
-    if(nowBtn){ nowBtn.disabled=false; nowBtn.textContent=t("notif.checkNow"); nowBtn.onclick=()=>{fetchLive(false)}; }
+    if(nowBtn){
+      nowBtn.disabled=!state.notifBrowserOn || Notification.permission!=="granted";
+      nowBtn.textContent=t("notif.checkNow");
+      nowBtn.onclick=()=>{
+        // "Check now" in the browser = a MANUAL check, so always post the CURRENT
+        // signal as a notification (the user pressed the button → wants feedback),
+        // unlike the passive 30s auto-refresh which only notifies on a transition.
+        // Then fetch fresh data so the next auto-refresh sees the latest price.
+        const vals=effectiveVals();
+        const sig=vals.length>=30?buildSignal(vals,state.cfg):null;
+        if(sig){ postBrowserNotif(sig); }
+        else { try{new Notification(t("notif.title"),{body:state.lang==="fa"?"داده‌ی کافی برای محاسبه‌ی سیگنال نیست.":"Not enough data to compute a signal.",tag:"gold-signal"})}catch(e){} }
+        fetchLive(false);
+      };
+    }
     const parts=[];
     if(!state.notifBrowserOn) parts.push(`<span class="warn">${t("notif.disabled")}</span>`);
     else if(perm!=="granted") parts.push(`<span class="warn">${t("notif.permNeeded")}</span>`);
