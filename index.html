@@ -508,7 +508,13 @@ loadSettings();
 // registration.showNotification() — required on iOS Safari 16.4+, more reliable
 // on Android Chrome. Skipped inside the Android APK (the native bridge handles
 // notifications there; a WebView can't register a SW anyway). Failure is silent.
-if(!window.Android && "serviceWorker" in navigator){ try{ navigator.serviceWorker.register("sw.js").catch(()=>{}) }catch(e){} }
+// Register the PWA service worker + capture any error (sw.js 404, or blocked
+// because the page is on an insecure origin) so the test button can report the
+// EXACT reason notifications aren't working instead of failing silently.
+window._swRegErr=null;
+if(!window.Android && "serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").then(r=>{window._swReg=r;}, e=>{window._swRegErr=(e&&e.message)||String(e);});
+}
 // Push the loaded signal config (incl. the migrated ±30 thresholds) into the
 // native notification engine on launch, so the background PriceCheckReceiver
 // computes signals with the SAME thresholds the user sees — not a stale ±60
@@ -606,6 +612,20 @@ async function browserNotify(title, body, tag){
     n.onclick=()=>{try{window.focus();n.close()}catch(e){}};
     return {ok:true};
   }catch(e){ return {ok:false,reason:(e&&e.message)||String(e)}; }
+}
+// Collect the full notification state for the test button's diagnostic report:
+// origin, secure-context flag, permission, SW API presence, SW registration
+// status + any registration error (e.g. sw.js 404 or insecure-origin block).
+async function notifDiagnose(){
+  const d={origin:location.origin, secure:!!window.isSecureContext,
+    notifAPI:"Notification" in window,
+    perm:("Notification" in window)?Notification.permission:"n/a",
+    swAPI:"serviceWorker" in navigator, swReg:null, swErr:window._swRegErr||null};
+  if(d.swAPI){
+    try{ d.swReg=await Promise.race([navigator.serviceWorker.getRegistration(), new Promise(r=>setTimeout(()=>r("timeout"),800))]); }
+    catch(e){ d.swErr=d.swErr||(e&&e.message)||String(e); }
+  }
+  return d;
 }
 function postBrowserNotif(sig){
   const map={BUY:"📈 سیگنال خرید طلا",SELL:"📉 سیگنال فروش طلا",HOLD:"⏸ سیگنال طلا به نگه‌داری تغییر کرد"};
@@ -1099,35 +1119,61 @@ function renderNotif(){
     };
     testBtn.disabled=false;
     testBtn.onclick=async ()=>{
-      // Self-sufficient: requests permission if not yet granted, then posts via
-      // browserNotify (Service Worker showNotification — the only API that works
-      // on Android Chrome + iOS) and shows visible feedback. While waiting for
-      // the SW to activate on first run, show an "activating…" status.
+      // Self-sufficient + diagnostic: checks secure context → Notification API →
+      // permission → posts via browserNotify (SW showNotification). On any failure
+      // it shows a precise report so the user knows EXACTLY why (insecure origin /
+      // permission denied / sw.js missing / SW not active) instead of silence.
       const fa=state.lang==="fa";
-      const flash=(cls,msg)=>{ state._notifFlashUntil=Date.now()+7000; statusEl.innerHTML=`<span class="${cls}">${msg}</span>`; setTimeout(()=>{state._notifFlashUntil=0;renderNotif()},7000); };
+      const flash=(cls,msg)=>{ state._notifFlashUntil=Date.now()+9000; statusEl.innerHTML=`<span class="${cls}">${msg}</span>`; setTimeout(()=>{state._notifFlashUntil=0;renderNotif()},9000); };
       try{
-        if(!("Notification" in window)){
-          // iOS Safari (regular browsing) doesn't expose the Notification API at
-          // all — only once the app is installed to the Home Screen + launched
-          // standalone. Guide the user instead of showing "Android only".
-          if(/iphone|ipad|ipod/i.test(navigator.userAgent)){
-            flash("warn", fa?"روی آیفون، نوتیف فقط در حالتِ نصب‌شده کار می‌کند: دکمه‌ی Share ← Add to Home Screen، بعد از آیکونِ صفحه‌ی اصلی بازش کن.":"On iPhone, install first: Share → Add to Home Screen, then launch from the Home Screen icon.");
-          }else{
-            flash("warn", fa?"این مرورگر از نوتیفیکیشن پشتیبانی نمی‌کند.":"This browser doesn't support notifications.");
-          }
+        // 1. insecure origin — SW + notifications are hard-blocked by the browser.
+        //    This is the most likely cause when "it works on quera.ir but not here":
+        //    quera.ir is served over HTTPS; if this PWA is opened via HTTP / a LAN
+        //    IP / file://, no amount of code can make notifications work.
+        if(!window.isSecureContext){
+          flash("warn", fa?`نوتیفیکیشن کار نمی‌کند: این صفحه روی HTTP یا file:// باز شده. Service Worker و نوتیف فقط روی <b>HTTPS</b> یا <b>localhost</b> کار می‌کنند.<br>مبدا: ${location.origin}<br>راه‌حل: PWA را روی یک هاستِ HTTPS بگذار (Netlify / Vercel / GitHub Pages — رایگان) یا روی همین کامپیوتر با localhost تست کن.`:`Notifications need HTTPS or localhost. This page is on ${location.origin} (insecure). Host the PWA on HTTPS (Netlify/Vercel/GitHub Pages) or test via localhost.`);
           return;
         }
+        // 2. no Notification API (iOS Safari regular browsing — only installed
+        //    standalone PWAs expose it on iOS).
+        if(!("Notification" in window)){
+          if(/iphone|ipad|ipod/i.test(navigator.userAgent)){
+            flash("warn", fa?"روی آیفون، نوتیف فقط در حالتِ نصب‌شده کار می‌کند: دکمه‌ی Share ← Add to Home Screen، بعد از آیکونِ صفحه‌ی اصلی بازش کن.":"On iPhone: Share → Add to Home Screen, then launch from the icon.");
+          }else{ flash("warn", fa?"این مرورگر از نوتیفیکیشن پشتیبانی نمی‌کند.":"This browser doesn't support notifications."); }
+          return;
+        }
+        // 3. permission
         if(Notification.permission!=="granted"){
           const r=await Notification.requestPermission();
-          if(r!=="granted"){ flash("warn", t("notif.permNeeded")); return; }
+          if(r!=="granted"){ flash("warn", fa?`مجوزِ نوتیف داده نشد (وضعیت: ${r}). اگر denied است، در تنظیماتِ سایتِ مرورگر (آیکنِ قفل کنارِ آدرس) نوتیفِ این آدرس را Allow کن.`:`Permission not granted (${r}). If denied, allow notifications via the lock icon next to the address.`); return; }
           state.notifBrowserOn=true; saveSettings();
         }
-        flash("warn", fa?"در حال فعال‌سازیِ Service Worker… (اولین بار چند ثانیه طول می‌کشد)":"Activating service worker… (a few seconds on first run)");
+        // 4. SW + showNotification
+        flash("warn", fa?"در حال فعال‌سازیِ Service Worker… (اولین بار چند ثانیه)":"Activating service worker…");
         const title="✅ "+(fa?"نوتیف تست":"Test alert");
-        const body=fa?"اگر این را می‌بینی، هشدارهای مرورگر درست کار می‌کنند. با تغییرِ سیگنال، همین‌جا نوتیف می‌آید.":"Browser alerts work — you'll be notified on signal change.";
+        const body=fa?"اگر این را می‌بینی، هشدارهای مرورگر درست کار می‌کنند.":"Browser alerts work — you'll be notified on signal change.";
         const res=await browserNotify(title, body, "gold-test-"+Date.now());
         if(res.ok){ flash("ok", fa?"نوتیفِ تست ارسال شد. ✅":"Test notification sent."); }
-        else{ flash("warn", fa?("نوتیف ارسال نشد — Service Worker فعال نیست یا sw.js سرو نمی‌شود. روی موبایل فقط از طریقِ SW کار می‌کند؛ sw.js را کنارِ HTML بگذار و روی HTTPS/localhost امتحان کن. ["+res.reason+"]"):("Notification failed — service worker not active or sw.js missing. On mobile this only works via the SW; deploy sw.js next to the HTML on HTTPS/localhost. ["+res.reason+"]")); }
+        else{
+          const d=await notifDiagnose();
+          const swState=(d.swReg && d.swReg!=="timeout")?(fa?"ثبت‌شده ✓":"registered ✓"):(d.swErr?(fa?"خطا (sw.js؟)":"error (sw.js?)"):(fa?"ثبت نشده":"not registered"));
+          const lines=fa?[
+            "نوتیف ارسال نشد — گزارشِ وضعیت:",
+            "• مبدا: "+d.origin,
+            "• محیطِ امن (HTTPS): "+(d.secure?"بله ✓":"خیر ✗"),
+            "• مجوز: "+d.perm,
+            "• Service Worker: "+swState
+          ]:[
+            "Notification failed — diagnostic:",
+            "• origin: "+d.origin,
+            "• secure (HTTPS): "+(d.secure?"yes ✓":"no ✗"),
+            "• permission: "+d.perm,
+            "• service worker: "+swState
+          ];
+          if(d.swErr) lines.push("• "+(fa?"خطا: ":"error: ")+d.swErr);
+          lines.push(fa?"→ فایلِ sw.js را کنارِ HTML روی هاست بذار + روی HTTPS باز کن.":"→ deploy sw.js next to the HTML + open on HTTPS.");
+          flash("warn", lines.join("<br>"));
+        }
       }catch(e){ flash("warn",(fa?"خطا: ":"Error: ")+(e&&e.message||e)); }
     };
     setBtn.disabled=true;
@@ -1161,7 +1207,8 @@ function renderNotif(){
       };
     }
     const parts=[];
-    if(!state.notifBrowserOn) parts.push(`<span class="warn">${t("notif.disabled")}</span>`);
+    if(!window.isSecureContext) parts.push(`<span class="warn">${state.lang==="fa"?"روی HTTP یا file:// باز شده — نوتیف نیاز به HTTPS یا localhost دارد. (هاستِ HTTPS لازم است)":"Insecure origin — notifications need HTTPS/localhost."}</span>`);
+    else if(!state.notifBrowserOn) parts.push(`<span class="warn">${t("notif.disabled")}</span>`);
     else if(perm!=="granted") parts.push(`<span class="warn">${t("notif.permNeeded")}</span>`);
     else parts.push(`<span class="ok">${t("notif.browserMonitoring")}</span>`);
     parts.push(`${t("notif.lastSignal")}: <span class="sig">${actionLabel(state.lastWebAction||"—")}</span>`);
