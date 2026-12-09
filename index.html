@@ -588,20 +588,24 @@ function maybeNotifyWeb(sig){
 // desktop) and falls back to the page-level new Notification() when no SW is
 // active. Returns true if a notification was actually posted. Caller must
 // ensure Notification.permission === "granted" first.
+// Browser notification via the Service Worker API (registration.showNotification).
+// This is the ONLY API that works on Android Chrome + iOS Safari (16.4+, installed);
+// the page-level new Notification() constructor THROWS on mobile Chrome. So we
+// wait for the SW to be active (up to 7s — first activation can take a couple
+// seconds) and only fall back to the constructor on desktop browsers if no SW is
+// available. Returns {ok:true} or {ok:false,reason}.
 async function browserNotify(title, body, tag){
-  if(!("Notification" in window)||Notification.permission!=="granted")return false;
+  if(!("Notification" in window)||Notification.permission!=="granted")return {ok:false,reason:"noperm"};
   const opts={body, tag:tag||("gt-"+Date.now()), requireInteraction:false};
   try{
     if("serviceWorker" in navigator){
-      // navigator.serviceWorker.ready never resolves if no SW is registered, so
-      // race it with a short timeout and fall back to new Notification().
-      const reg=await Promise.race([navigator.serviceWorker.ready, new Promise(r=>setTimeout(()=>r(null),1500))]);
-      if(reg&&reg.showNotification){ reg.showNotification(title,opts); return true; }
+      const reg=await Promise.race([navigator.serviceWorker.ready, new Promise(r=>setTimeout(()=>r(null),7000))]);
+      if(reg&&reg.showNotification){ reg.showNotification(title,opts); return {ok:true}; }
     }
     const n=new Notification(title,opts);
     n.onclick=()=>{try{window.focus();n.close()}catch(e){}};
-    return true;
-  }catch(e){ return false; }
+    return {ok:true};
+  }catch(e){ return {ok:false,reason:(e&&e.message)||String(e)}; }
 }
 function postBrowserNotif(sig){
   const map={BUY:"📈 سیگنال خرید طلا",SELL:"📉 سیگنال فروش طلا",HOLD:"⏸ سیگنال طلا به نگه‌داری تغییر کرد"};
@@ -1053,17 +1057,27 @@ function renderSrc(){const el=document.getElementById("srcStatus");if(!el)return
 // ---------- alerts (v2) ----------
 function fmtRelTime(ms){if(!ms)return t("notif.never");const d=new Date(ms),n=Date.now(),diff=Math.max(0,n-d);const m=Math.floor(diff/60000);if(m<1)return state.lang==="fa"?"همین الان":"just now";if(m<60)return state.lang==="fa"?m+" دقیقه پیش":m+" min ago";const h=Math.floor(m/60);if(h<24)return state.lang==="fa"?h+" ساعت پیش":h+" h ago";const dd=Math.floor(h/24);return state.lang==="fa"?dd+" روز پیش":dd+" d ago"}
 function renderNotif(){
+  // If a test/check-now flash message is still showing (within its 7s window),
+  // skip the re-render so a background refresh doesn't overwrite the feedback.
+  if(state._notifFlashUntil && Date.now()<state._notifFlashUntil) return;
   const card=document.getElementById("notifCard");
   const toggle=document.getElementById("notifToggle");
   const statusEl=document.getElementById("notifStatus");
   const testBtn=document.getElementById("notifTest");
   const setBtn=document.getElementById("notifSet");
   const bridge = !!(window.Android && Android.isNotificationsEnabled);
-  const browser = !bridge && ("Notification" in window);
-  if(!bridge && !browser){
-    // very old browser / preview with no Notification API at all
+  const notifAPI = "Notification" in window;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const browser = !bridge && notifAPI;
+  if(!bridge && !notifAPI){
+    // No Notification API. On iOS Safari this is EXPECTED in regular browsing —
+    // the API only appears once the app is installed to the Home Screen + launched
+    // standalone. Elsewhere it means a very old / unsupported browser.
     toggle.disabled=true; toggle.checked=false;
-    statusEl.innerHTML=`<span class="warn">${t("notif.bridgeOnly")}</span>`;
+    const msg = isIOS
+      ? (state.lang==="fa"?"روی آیفون، نوتیف فقط در حالتِ نصب‌شده کار می‌کند: دکمه‌ی Share ← Add to Home Screen، بعد از آیکونِ صفحه‌ی اصلی بازش کن.":"On iPhone, install first: Share → Add to Home Screen, then launch from the Home Screen icon.")
+      : t("notif.bridgeOnly");
+    statusEl.innerHTML=`<span class="warn">${msg}</span>`;
     testBtn.disabled=true; setBtn.disabled=true;
     return;
   }
@@ -1085,39 +1099,64 @@ function renderNotif(){
     };
     testBtn.disabled=false;
     testBtn.onclick=async ()=>{
-      // Self-sufficient: requests permission if not yet granted (so the test
-      // works even if the user allowed notifications via browser settings but
-      // never flipped our toggle), then posts via browserNotify (SW API on
-      // mobile/iOS, new Notification() elsewhere) and shows visible feedback
-      // — never silent.
-      const flash=(cls,msg)=>{ statusEl.innerHTML=`<span class="${cls}">${msg}</span>`; setTimeout(renderNotif,4500); };
+      // Self-sufficient: requests permission if not yet granted, then posts via
+      // browserNotify (Service Worker showNotification — the only API that works
+      // on Android Chrome + iOS) and shows visible feedback. While waiting for
+      // the SW to activate on first run, show an "activating…" status.
+      const fa=state.lang==="fa";
+      const flash=(cls,msg)=>{ state._notifFlashUntil=Date.now()+7000; statusEl.innerHTML=`<span class="${cls}">${msg}</span>`; setTimeout(()=>{state._notifFlashUntil=0;renderNotif()},7000); };
       try{
-        if(!("Notification" in window)){ flash("warn", state.lang==="fa"?"این مرورگر از نوتیفیکیشن پشتیبانی نمی‌کند.":"This browser doesn't support notifications."); return; }
+        if(!("Notification" in window)){
+          // iOS Safari (regular browsing) doesn't expose the Notification API at
+          // all — only once the app is installed to the Home Screen + launched
+          // standalone. Guide the user instead of showing "Android only".
+          if(/iphone|ipad|ipod/i.test(navigator.userAgent)){
+            flash("warn", fa?"روی آیفون، نوتیف فقط در حالتِ نصب‌شده کار می‌کند: دکمه‌ی Share ← Add to Home Screen، بعد از آیکونِ صفحه‌ی اصلی بازش کن.":"On iPhone, install first: Share → Add to Home Screen, then launch from the Home Screen icon.");
+          }else{
+            flash("warn", fa?"این مرورگر از نوتیفیکیشن پشتیبانی نمی‌کند.":"This browser doesn't support notifications.");
+          }
+          return;
+        }
         if(Notification.permission!=="granted"){
           const r=await Notification.requestPermission();
           if(r!=="granted"){ flash("warn", t("notif.permNeeded")); return; }
           state.notifBrowserOn=true; saveSettings();
         }
-        const title="✅ "+(state.lang==="fa"?"نوتیف تست":"Test alert");
-        const body=state.lang==="fa"?"اگر این را می‌بینی، هشدارهای مرورگر درست کار می‌کنند. با تغییرِ سیگنال، همین‌جا نوتیف می‌آید.":"Browser alerts work — you'll be notified on signal change.";
-        const ok=await browserNotify(title, body, "gold-test-"+Date.now());
-        flash(ok?"ok":"warn", ok?(state.lang==="fa"?"نوتیفِ تست ارسال شد. ✅":"Test notification sent."):(state.lang==="fa"?"نوتیف ارسال نشد — روی iOS Safari یا HTTP کار نمی‌کند؛ روی HTTPS/localhost امتحان کن.":"Notif failed — needs HTTPS/localhost (iOS Safari needs the service worker)."));
-      }catch(e){ flash("warn",(state.lang==="fa"?"خطا: ":"Error: ")+(e&&e.message||e)); }
+        flash("warn", fa?"در حال فعال‌سازیِ Service Worker… (اولین بار چند ثانیه طول می‌کشد)":"Activating service worker… (a few seconds on first run)");
+        const title="✅ "+(fa?"نوتیف تست":"Test alert");
+        const body=fa?"اگر این را می‌بینی، هشدارهای مرورگر درست کار می‌کنند. با تغییرِ سیگنال، همین‌جا نوتیف می‌آید.":"Browser alerts work — you'll be notified on signal change.";
+        const res=await browserNotify(title, body, "gold-test-"+Date.now());
+        if(res.ok){ flash("ok", fa?"نوتیفِ تست ارسال شد. ✅":"Test notification sent."); }
+        else{ flash("warn", fa?("نوتیف ارسال نشد — Service Worker فعال نیست یا sw.js سرو نمی‌شود. روی موبایل فقط از طریقِ SW کار می‌کند؛ sw.js را کنارِ HTML بگذار و روی HTTPS/localhost امتحان کن. ["+res.reason+"]"):("Notification failed — service worker not active or sw.js missing. On mobile this only works via the SW; deploy sw.js next to the HTML on HTTPS/localhost. ["+res.reason+"]")); }
+      }catch(e){ flash("warn",(fa?"خطا: ":"Error: ")+(e&&e.message||e)); }
     };
     setBtn.disabled=true;
     const nowBtn=document.getElementById("notifNow");
     if(nowBtn){
-      nowBtn.disabled=!state.notifBrowserOn || Notification.permission!=="granted";
+      nowBtn.disabled=Notification.permission!=="granted";
       nowBtn.textContent=t("notif.checkNow");
-      nowBtn.onclick=()=>{
+      nowBtn.onclick=async ()=>{
         // "Check now" in the browser = a MANUAL check, so always post the CURRENT
         // signal as a notification (the user pressed the button → wants feedback),
         // unlike the passive 30s auto-refresh which only notifies on a transition.
-        // Then fetch fresh data so the next auto-refresh sees the latest price.
+        // Posts via browserNotify (SW showNotification on mobile) + shows feedback.
+        const fa=state.lang==="fa";
+        const flash=(cls,msg)=>{ state._notifFlashUntil=Date.now()+7000; statusEl.innerHTML=`<span class="${cls}">${msg}</span>`; setTimeout(()=>{state._notifFlashUntil=0;renderNotif()},7000); };
+        flash("warn", fa?"در حال بررسی و فعال‌سازیِ Service Worker…":"Checking + activating service worker…");
         const vals=effectiveVals();
         const sig=vals.length>=30?buildSignal(vals,state.cfg):null;
-        if(sig){ postBrowserNotif(sig); }
-        else { try{new Notification(t("notif.title"),{body:state.lang==="fa"?"داده‌ی کافی برای محاسبه‌ی سیگنال نیست.":"Not enough data to compute a signal.",tag:"gold-signal"})}catch(e){} }
+        let res;
+        if(sig){
+          const map={BUY:"📈 سیگنال خرید طلا",SELL:"📉 سیگنال فروش طلا",HOLD:"⏸ سیگنال طلا به نگه‌داری تغییر کرد"};
+          const title=map[sig.action]||"سیگنال طلا";
+          const price=sig.price?faDigits(fmt(sig.price,0))+" ریال":"";
+          const rsi=sig.rsi!=null?" | RSI "+fmt(sig.rsi,1):"";
+          const body="score "+(sig.score>0?"+":"")+sig.score+(price?"\nقیمت: "+price:"")+rsi;
+          res=await browserNotify(title, body, "gold-signal-"+Date.now());
+        }else{ res={ok:false,reason:"nodata"}; }
+        if(res.ok){ flash("ok", fa?"سیگنالِ فعلی ارسال شد. ✅":"Current signal sent."); }
+        else if(res.reason==="nodata"){ flash("warn", fa?"داده‌ی کافی برای محاسبه‌ی سیگنال نیست.":"Not enough data to compute a signal."); }
+        else{ flash("warn", fa?("نوتیف ارسال نشد — Service Worker فعال نیست یا sw.js سرو نمی‌شود. ["+res.reason+"]"):("Notification failed — SW not active or sw.js missing. ["+res.reason+"]")); }
         fetchLive(false);
       };
     }
