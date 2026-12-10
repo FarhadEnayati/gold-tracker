@@ -153,6 +153,8 @@ canvas{display:block; width:100%; max-width:100%; height:auto; touch-action:none
 .srcStatus{color:var(--green); font-size:.78rem; margin-top:6px}
 .proxyInput{width:100%; box-sizing:border-box; background:var(--bgE2); border:1px solid var(--bd); color:var(--fg); border-radius:8px; padding:9px 10px; font-size:.82rem; font-family:inherit; direction:ltr; text-align:left}
 .proxyInput:focus{outline:none; border-color:var(--cyan)}
+.priceInput{width:160px; box-sizing:border-box; background:var(--bgE2); border:1px solid var(--bd); color:var(--fg); border-radius:8px; padding:9px 10px; font-size:.95rem; font-family:inherit; direction:ltr; text-align:left}
+.priceInput:focus{outline:none; border-color:var(--cyan)}
 .proxyHint{color:var(--dim); font-size:.72rem; line-height:1.5; margin-top:6px; margin-bottom:10px}
 /* live status badge (dashboard header) */
 .liveBadge{display:inline-flex; align-items:center; gap:5px; font-size:.7rem; font-weight:600; padding:3px 9px; border-radius:999px; white-space:nowrap}
@@ -262,6 +264,10 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
     <div class="setcard"><h3 data-i="settings.thresholds"></h3>
       <div id="thrRows"></div>
     </div>
+    <div class="setcard"><h3 data-i="settings.priceThresholds"></h3>
+      <div class="proxyHint" data-i="settings.priceHint"></div>
+      <div id="priceThrRows"></div>
+    </div>
     <div class="setcard"><h3 data-i="settings.refresh"></h3><div class="segRow" id="refreshSeg"></div></div>
     <div class="setcard"><h3 data-i="settings.liveData"></h3><div class="proxyHint" data-i="settings.liveDataHint"></div><input class="proxyInput" id="proxyInput" type="text" placeholder="https://gold-relay.your-sub.workers.dev" autocomplete="off" spellcheck="false"></div>
     <div class="setcard" id="notifCard"><h3 data-i="notif.title"></h3>
@@ -313,6 +319,7 @@ const I18N = {
   "chart.legend.tenkan":"Tenkan (9)","chart.legend.kijun":"Kijun (26)","chart.legend.kumo":"Kumo cloud","chart.legend.chikou":"Chikou (−26)","chart.future":"future","chart.indIchimoku":"Ichimoku","chart.indBollinger":"Bollinger",
   "settings.title":"Settings","settings.language":"Language","settings.lang.fa":"فارسی","settings.lang.en":"English",
   "settings.thresholds":"Signal thresholds","settings.rsiBuy":"RSI buy (oversold)","settings.rsiSell":"RSI sell (overbought)",
+  "settings.priceThresholds":"Price thresholds","settings.buyPrice":"Buy price threshold","settings.sellPrice":"Sell price threshold","settings.priceHint":"Alert when the live price crosses your level. Buy = price rises to/above your level; Sell = price falls to/below it. Leave empty to disable.","settings.buyPricePh":"e.g. 2,500,000","settings.sellPricePh":"e.g. 2,000,000",
   "settings.buyScore":"Buy score","settings.sellScore":"Sell score","settings.refresh":"Auto-refresh (seconds)","settings.refresh.off":"Off","settings.liveData":"Live data","settings.liveDataHint":"Live price is read from tgju.org through a cloud Worker (default: a ready public Worker — fast + reliable). For even more speed/privacy, build your own Worker on www.cloudflare.com (free, 2 min) and paste its URL below.","status.live":"LIVE","status.cached":"CACHED","status.offline":"OFFLINE",
   "settings.source":"Data source","settings.about":"About",
   "settings.aboutText":"GoldTracker scrapes tgju.org for the 18-karat gram gold price and 365-day history, then computes RSI, Stochastic, MACD, Bollinger Bands, CCI, ADX/DI, ATR and EMA (20/50/200, golden/death cross) to produce a weighted buy/sell signal.",
@@ -339,6 +346,7 @@ const I18N = {
   "chart.legend.tenkan":"تنکان (۹)","chart.legend.kijun":"کیجون (۲۶)","chart.legend.kumo":"ابر کومو","chart.legend.chikou":"چیکو (−۲۶)","chart.future":"آینده","chart.indIchimoku":"ایچیموکو","chart.indBollinger":"بولینگر",
   "settings.title":"تنظیمات","settings.language":"زبان","settings.lang.fa":"فارسی","settings.lang.en":"English",
   "settings.thresholds":"آستانه‌های سیگنال","settings.rsiBuy":"آستانه خرید RSI","settings.rsiSell":"آستانه فروش RSI",
+  "settings.priceThresholds":"آستانه‌های قیمت","settings.buyPrice":"آستانه قیمت خرید","settings.sellPrice":"آستانه قیمت فروش","settings.priceHint":"با عبورِ قیمتِ زنده از عددِ شما هشدار بده. خرید = قیمت به عددِ شما رسید یا بالاتر رفت؛ فروش = قیمت به عددِ شما رسید یا پایین‌تر آمد. خالی = خاموش.","settings.buyPricePh":"مثلاً ۲،۵۰۰،۰۰۰","settings.sellPricePh":"مثلاً ۲،۰۰۰،۰۰۰",
   "settings.buyScore":"امتیاز خرید","settings.sellScore":"امتیاز فروش","settings.refresh":"به‌روزرسانی خودکار","settings.refresh.off":"خاموش","settings.liveData":"داده‌ی زنده","settings.liveDataHint":"قیمتِ زنده از tgju.org از طریقِ یک Workerِ ابری خونده می‌شه (پیش‌فرض: یک Workerِ آماده — سریع و مطمئن). برایِ سرعت/حریمِ خصوصیِ بیشتر، Workerِ شخصیِ خودت رو در www.cloudflare.com بساز (رایگان، ۲ دقیقه) و آدرسش رو اینجا بذار.","status.live":"زنده","status.cached":"ذخیره‌شده","status.offline":"آفلاین",
   "settings.source":"منبع داده","settings.about":"درباره برنامه",
   "settings.aboutText":"GoldTracker داده‌ی قیمت طلای ۱۸ عیار و تاریخچه‌ی ۳۶۵ روزه را از tgju.org می‌خواند و با RSI، استوکاستیک، MACD، باندهای بولینگر، CCI، ADX/DI، ATR و EMA (۲۰/۵۰/۲۰۰ و تقاطع طلایی/مرگ)، یک سیگنال وزن‌دار خرید/فروش می‌سازد.",
@@ -480,6 +488,11 @@ function buildSignal(v,cfg){
 // ---------- helpers ----------
 function faDigits(s){return String(s).replace(/[0-9]/g,d=>"۰۱۲۳۴۵۶۷۸۹"[+d])}
 function fmt(n,d=0){d=d||0;if(n==null||!isFinite(Number(n)))return"—";const s=Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});return state.lang==="fa"?faDigits(s):s}
+// Price-threshold input helpers. The boxes show the value comma-grouped
+// (fa: ۲،۵۰۰،۰۰۰ / en: 2,500,000) via the shared fmt(); parsePriceInput accepts
+// pasted/typed Persian OR Arabic-Indic OR ASCII digits with any separators.
+function fmtPriceInput(v){const n=Math.round(+v||0);if(n<=0)return "";const s=fmt(n,0);return state.lang==="fa"?s.replace(/,/g,"،"):s;}
+function parsePriceInput(s){if(s==null)return 0;let out="";for(const c of String(s)){const code=c.charCodeAt(0);let d=-1;if(c>="0"&&c<="9")d=c.charCodeAt(0)-48;else if(code>=0x06F0&&code<=0x06F9)d=code-0x06F0;else if(code>=0x0660&&code<=0x0669)d=code-0x0660;if(d>=0)out+=d;}return out?parseInt(out,10):0;}
 // time (HH:MM:SS) — for the "last update" line; shows seconds so each 30s poll
 // is visibly ticking even when the price value is momentarily unchanged.
 function fmtTime(ms){if(!ms)return"—";const d=new Date(ms);const h=String(d.getHours()).padStart(2,"0");const m=String(d.getMinutes()).padStart(2,"0");const s=String(d.getSeconds()).padStart(2,"0");return state.lang==="fa"?faDigits(h+":"+m+":"+s):h+":"+m+":"+s}
@@ -502,7 +515,7 @@ const PROXY_DEFAULT="https://plain1.enayati-farhad.workers.dev/";
 
 // ---------- state ----------
 const CUR_VER="4.1";
-const state={lang:"fa", tab:"dashboard", cfg:{...DEFAULTS}, range:90, refresh:30, proxyUrl:PROXY_DEFAULT, indicator:"ichimoku", ver:CUR_VER, notifBrowserOn:false, data:DATA, lastUpdate: Date.parse(DATA.fetched_at)||Date.now(), lastSuccess:0};
+const state={lang:"fa", tab:"dashboard", cfg:{...DEFAULTS}, range:90, refresh:30, proxyUrl:PROXY_DEFAULT, indicator:"ichimoku", ver:CUR_VER, notifBrowserOn:false, buyPrice:0, sellPrice:0, priceAlertDir:null, data:DATA, lastUpdate: Date.parse(DATA.fetched_at)||Date.now(), lastSuccess:0};
 loadSettings();
 // Register the PWA service worker (sw.js) so browser notifications can use
 // registration.showNotification() — required on iOS Safari 16.4+, more reliable
@@ -538,7 +551,7 @@ function sanitizeHist(h){
   return out.length>=30?out:null;
 }
 function loadSettings(){
-  try{const s=JSON.parse(localStorage.getItem("goldtracker")||"{}");if(s.range)state.range=s.range;if(s.proxyUrl){state.proxyUrl=s.proxyUrl; if(state.proxyUrl==="https://plain-pine-6c41.enayati-farhad.workers.dev/"){state.proxyUrl=PROXY_DEFAULT; try{saveSettings()}catch(e){}}}if(s.indicator)state.indicator=s.indicator;if(s.ver===CUR_VER&&s.refresh!=null)state.refresh=s.refresh; if(s.notifBrowserOn!=null)state.notifBrowserOn=!!s.notifBrowserOn;
+  try{const s=JSON.parse(localStorage.getItem("goldtracker")||"{}");if(s.range)state.range=s.range;if(s.proxyUrl){state.proxyUrl=s.proxyUrl; if(state.proxyUrl==="https://plain-pine-6c41.enayati-farhad.workers.dev/"){state.proxyUrl=PROXY_DEFAULT; try{saveSettings()}catch(e){}}}if(s.indicator)state.indicator=s.indicator;if(s.ver===CUR_VER&&s.refresh!=null)state.refresh=s.refresh; if(s.notifBrowserOn!=null)state.notifBrowserOn=!!s.notifBrowserOn; if(s.buyPrice!=null)state.buyPrice=+s.buyPrice||0; if(s.sellPrice!=null)state.sellPrice=+s.sellPrice||0; if(s.priceAlertDir!=null)state.priceAlertDir=s.priceAlertDir;
     // cfg migration: if the saved thresholds came from an older scoring model
     // (no matching _v), reset to the current defaults so the new weights/thresholds apply.
     state.cfg=(s.cfg&&s.cfg._v===CFG_VERSION)?{...DEFAULTS,...s.cfg}:{...DEFAULTS};
@@ -553,10 +566,10 @@ function loadSettings(){
     else{state.data={...DATA,history:DATA.history.map(c=>[c[0],c[1]])};try{localStorage.removeItem("goldtracker_data")}catch(e){}}
   }catch(e){state.data={...DATA,history:DATA.history.map(c=>[c[0],c[1]])}}
 }
-function saveSettings(){localStorage.setItem("goldtracker",JSON.stringify({cfg:state.cfg,range:state.range,refresh:state.refresh,proxyUrl:state.proxyUrl,indicator:state.indicator,notifBrowserOn:state.notifBrowserOn,ver:CUR_VER}));pushConfigToNative()}
+function saveSettings(){localStorage.setItem("goldtracker",JSON.stringify({cfg:state.cfg,range:state.range,refresh:state.refresh,proxyUrl:state.proxyUrl,indicator:state.indicator,notifBrowserOn:state.notifBrowserOn,buyPrice:state.buyPrice,sellPrice:state.sellPrice,priceAlertDir:state.priceAlertDir,ver:CUR_VER}));pushConfigToNative()}
 // persist the last live snapshot so the next open shows it instantly instead of the stale fixture
 function persistData(){try{const d=state.data;localStorage.setItem("goldtracker_data",JSON.stringify({source:d.source,live:d.live,history:d.history,lastUpdate:state.lastUpdate,lastSuccess:state.lastSuccess}))}catch(e){}}
-function pushConfigToNative(){try{if(window.Android&&Android.setSignalConfig){Android.setSignalConfig(state.cfg.rsiBuy|0,state.cfg.rsiSell|0,state.cfg.buyScore|0,state.cfg.sellScore|0)}if(window.Android&&Android.setProxyUrl){Android.setProxyUrl(state.proxyUrl||"")}}catch(e){}}
+function pushConfigToNative(){try{if(window.Android&&Android.setSignalConfig){Android.setSignalConfig(state.cfg.rsiBuy|0,state.cfg.rsiSell|0,state.cfg.buyScore|0,state.cfg.sellScore|0)}if(window.Android&&Android.setProxyUrl){Android.setProxyUrl(state.proxyUrl||"")}if(window.Android&&Android.setPriceAlerts){Android.setPriceAlerts(state.buyPrice|0,state.sellPrice|0)}}catch(e){}}
 
 function applyLang(){document.documentElement.lang=state.lang;document.documentElement.dir=state.lang==="fa"?"rtl":"ltr";document.body.classList.toggle("lang-en",state.lang==="en");document.querySelectorAll("[data-i]").forEach(el=>{el.textContent=t(el.dataset.i)});document.querySelectorAll("[data-i-placeholder]").forEach(el=>{el.placeholder=t(el.dataset.iPlaceholder)});render()}
 function setTab(tab){state.tab=tab;document.querySelectorAll("section").forEach(s=>s.classList.toggle("active",s.id===tab));document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.tab===tab));window.scrollTo(0,0);
@@ -584,6 +597,42 @@ function maybeNotifyWeb(sig){
       Android.postSignalFromWeb(sig.action, sig.score|0, sig.price||0, (sig.rsi==null?-1:sig.rsi), reasons);
     }else if(state.notifBrowserOn){
       postBrowserNotif(sig);
+    }
+  }catch(e){}
+}
+// Price-threshold alerts: fire when the live price crosses the user's buy/sell
+// level. Tracked as a 3-state dir ("up" in buy zone, "down" in sell zone, "out"
+// normal); a notification fires only on a genuine TRANSITION into a zone — never
+// on every tick, never when staying in the same zone (so tweaking the threshold
+// doesn't re-spam). priceAlertDir is persisted, so reopening the app when the
+// price is still in the same zone does NOT re-alert (no stale alert on open);
+// the native engine dedups independently via K_LAST_PRICE_DIR so a web foreground
+// alert + a background alert never produce two notifications. Independent of the
+// BUY/SELL/HOLD signal — both can fire.
+function checkPriceAlerts(price){
+  if(!price||price<=0)return;
+  const buy=+state.buyPrice||0, sell=+state.sellPrice||0;
+  if(!buy&&!sell){ if(state.priceAlertDir!==null){state.priceAlertDir=null; saveSettings();} return; }
+  let dir="out";
+  if(buy>0&&price>=buy)dir="up";
+  else if(sell>0&&price<=sell)dir="down";
+  const prev=state.priceAlertDir;
+  if(dir===prev)return;                  // same zone → no alert
+  state.priceAlertDir=dir;
+  try{saveSettings();}catch(e){}         // persist so reopen won't re-alert the same zone
+  if(dir!=="out") firePriceAlert(dir, price);
+}
+function firePriceAlert(dir, price){
+  const fa=state.lang==="fa";
+  const isBuy=dir==="up";
+  const thr=isBuy?(+state.buyPrice||0):(+state.sellPrice||0);
+  const title=isBuy?(fa?"📈 عبور از آستانه‌ی قیمت خرید":"📈 Buy price threshold crossed"):(fa?"📉 عبور از آستانه‌ی قیمت فروش":"📉 Sell price threshold crossed");
+  const body=fa?("قیمتِ طلا به "+faDigits(fmt(price,0))+" ریال رسید و از آستانه‌ی "+(isBuy?"خرید":"فروش")+" ("+faDigits(fmt(thr,0))+") عبور کرد."):"Gold price "+fmt(price,0)+" — crossed the "+(isBuy?"buy":"sell")+" threshold ("+fmt(thr,0)+").";
+  try{
+    if(window.Android&&Android.isNotificationsEnabled&&Android.isNotificationsEnabled()&&Android.postPriceAlert){
+      Android.postPriceAlert(dir, price||0, thr);   // native dedups via K_LAST_PRICE_DIR
+    }else if(state.notifBrowserOn){
+      browserNotify(title, body, "gold-price-"+dir+"-"+Math.floor(Date.now()/60000));
     }
   }catch(e){}
 }
@@ -670,6 +719,7 @@ function render(){
   const vals=effectiveVals();
   const sig=vals.length>=30?buildSignal(vals,state.cfg):null;
   if(sig) maybeNotifyWeb(sig);
+  const _lp=state.data.live&&state.data.live.price; if(_lp) checkPriceAlerts(_lp);
   renderHeader();renderBanner();renderPrice(sig);renderBadge(sig);
   renderMarketState(sig);renderPerf();renderRange365();
   renderChartHint();renderIndToggle();renderChart();renderLegend(sig);renderChartSummary(sig);
@@ -1063,6 +1113,22 @@ function renderSettings(){
   const thr=[[t("settings.rsiBuy"),"rsiBuy",1,5,45],[t("settings.rsiSell"),"rsiSell",1,55,95],[t("settings.buyScore"),"buyScore",5,5,100],[t("settings.sellScore"),"sellScore",5,-100,-5]];
   document.getElementById("thrRows").innerHTML=thr.map(([l,k,st,mn,mx])=>`<div class="stepRow"><span class="lab">${l}</span><div class="step"><button class="btn" data-act="dec" data-k="${k}" data-st="${st}" data-mn="${mn}">−</button><span class="sv" id="sv_${k}">${state.cfg[k]}</span><button class="btn" data-act="inc" data-k="${k}" data-st="${st}" data-mx="${mx}">+</button></div></div>`).join("");
   document.getElementById("thrRows").querySelectorAll(".btn").forEach(b=>b.onclick=()=>{const k=b.dataset.k,st=+b.dataset.st;if(b.dataset.act==="dec"){state.cfg[k]=Math.max(+b.dataset.mn,state.cfg[k]-st)}else{state.cfg[k]=Math.min(+b.dataset.mx,state.cfg[k]+st)}saveSettings();document.getElementById("sv_"+k).textContent=state.cfg[k];render()});
+  // Price-threshold inputs (buy/sell price levels). Display is comma-grouped via
+  // fmtPriceInput (fa: ۲،۵۰۰،۰۰۰ / en: 2,500,000); parsePriceInput accepts typed/
+  // pasted Persian OR Arabic-Indic OR ASCII digits with any separators. The raw
+  // integer is stored on every keystroke; the box is reformatted on blur so the
+  // user can type freely mid-number without the cursor jumping.
+  const pth=document.getElementById("priceThrRows");
+  if(pth){
+    pth.innerHTML=
+      '<div class="stepRow"><span class="lab">'+t("settings.buyPrice")+'</span><input class="priceInput" id="buyPriceInput" inputmode="numeric" autocomplete="off" placeholder="'+t("settings.buyPricePh")+'" value="'+fmtPriceInput(state.buyPrice)+'"></div>'+
+      '<div class="stepRow"><span class="lab">'+t("settings.sellPrice")+'</span><input class="priceInput" id="sellPriceInput" inputmode="numeric" autocomplete="off" placeholder="'+t("settings.sellPricePh")+'" value="'+fmtPriceInput(state.sellPrice)+'"></div>';
+    const wire=(id,key)=>{const el=document.getElementById(id);if(!el)return;
+      el.addEventListener("input",()=>{state[key]=parsePriceInput(el.value);saveSettings();});
+      el.addEventListener("blur",()=>{el.value=fmtPriceInput(state[key]);});
+    };
+    wire("buyPriceInput","buyPrice"); wire("sellPriceInput","sellPrice");
+  }
   const ro=[[0,"settings.refresh.off"],[30,"۳۰ ثانیه"],[60,"۶۰ ثانیه"],[300,"۳۰۰ ثانیه"],[600,"۶۰۰ ثانیه"]];
   const rs=document.getElementById("refreshSeg");
   rs.innerHTML=ro.map(([v,l])=>`<div class="seg ${state.refresh===v?"on":""}" data-v="${v}">${t(l)}</div>`).join("");
@@ -1071,7 +1137,7 @@ function renderSettings(){
   document.querySelector(".reset").onclick=()=>{
     state.cfg={...DEFAULTS}; state.refresh=30; state.indicator="ichimoku";
     state.range=90; state.chartView=null; state.chartLine=null; state.chartHover=null;
-    state.proxyUrl=PROXY_DEFAULT;
+    state.proxyUrl=PROXY_DEFAULT; state.buyPrice=0; state.sellPrice=0; state.priceAlertDir=null;
     saveSettings(); render(); fetchLive(false);
     const b=document.querySelector(".reset"); if(b){
       b.classList.add("flashed");
