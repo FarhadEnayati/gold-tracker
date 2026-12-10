@@ -156,6 +156,18 @@ canvas{display:block; width:100%; max-width:100%; height:auto; touch-action:none
 .priceInput{width:160px; box-sizing:border-box; background:var(--bgE2); border:1px solid var(--bd); color:var(--fg); border-radius:8px; padding:9px 10px; font-size:.95rem; font-family:inherit; direction:ltr; text-align:left}
 .priceInput:focus{outline:none; border-color:var(--cyan)}
 .proxyHint{color:var(--dim); font-size:.72rem; line-height:1.5; margin-top:6px; margin-bottom:10px}
+/* in-page notification banner: the guaranteed-visible layer. The system toast
+   (showNotification) can be silently suppressed on desktop (Windows Focus
+   Assist, Chrome site-level override, quiet-messaging cooldown) without
+   throwing — so this banner always renders in the page too. */
+#inpageNotif{position:fixed; top:10px; left:0; right:0; z-index:9999; display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none; padding:0 12px; box-sizing:border-box}
+.inpageNotifItem{pointer-events:auto; width:100%; max-width:460px; background:var(--bgE2); border:1px solid var(--bd); border-inline-start:4px solid var(--cyan); border-radius:10px; padding:10px 12px; box-shadow:0 8px 28px rgba(0,0,0,.55); opacity:0; transform:translateY(-12px); transition:opacity .25s ease, transform .25s ease; cursor:pointer; font-size:.88rem}
+.inpageNotifItem.in{opacity:1; transform:translateY(0)}
+.inpageNotifItem.out{opacity:0; transform:translateY(-12px)}
+.inpageNotifItem.buy{border-inline-start-color:var(--green)}
+.inpageNotifItem.sell{border-inline-start-color:var(--red)}
+.inpageNotifItem .t{font-weight:700; color:var(--txt); margin-bottom:3px; line-height:1.4}
+.inpageNotifItem .b{color:var(--dim); line-height:1.5; white-space:pre-line}
 /* live status badge (dashboard header) */
 .liveBadge{display:inline-flex; align-items:center; gap:5px; font-size:.7rem; font-weight:600; padding:3px 9px; border-radius:999px; white-space:nowrap}
 .liveBadge .dot{width:7px; height:7px; border-radius:50%; display:inline-block}
@@ -319,7 +331,7 @@ const I18N = {
   "chart.legend.tenkan":"Tenkan (9)","chart.legend.kijun":"Kijun (26)","chart.legend.kumo":"Kumo cloud","chart.legend.chikou":"Chikou (−26)","chart.future":"future","chart.indIchimoku":"Ichimoku","chart.indBollinger":"Bollinger",
   "settings.title":"Settings","settings.language":"Language","settings.lang.fa":"فارسی","settings.lang.en":"English",
   "settings.thresholds":"Signal thresholds","settings.rsiBuy":"RSI buy (oversold)","settings.rsiSell":"RSI sell (overbought)",
-  "settings.priceThresholds":"Price thresholds","settings.buyPrice":"Buy price threshold","settings.sellPrice":"Sell price threshold","settings.priceHint":"Alert when the live price crosses your level. Buy = price rises to/above your level; Sell = price falls to/below it. Leave empty to disable.","settings.buyPricePh":"e.g. 2,500,000","settings.sellPricePh":"e.g. 2,000,000",
+  "settings.priceThresholds":"Price thresholds","settings.buyPrice":"Buy price threshold","settings.sellPrice":"Sell price threshold","settings.priceHint":"Alert when the live price crosses your level. Buy = price rises to/above your level; Sell = price falls to/below it. Leave empty to disable. Values are in rials — same unit as the price shown.","settings.buyPricePh":"e.g. 270,000,000","settings.sellPricePh":"e.g. 250,000,000","settings.curPriceHint":"Current price: {p} rials",
   "settings.buyScore":"Buy score","settings.sellScore":"Sell score","settings.refresh":"Auto-refresh (seconds)","settings.refresh.off":"Off","settings.liveData":"Live data","settings.liveDataHint":"Live price is read from tgju.org through a cloud Worker (default: a ready public Worker — fast + reliable). For even more speed/privacy, build your own Worker on www.cloudflare.com (free, 2 min) and paste its URL below.","status.live":"LIVE","status.cached":"CACHED","status.offline":"OFFLINE",
   "settings.source":"Data source","settings.about":"About",
   "settings.aboutText":"GoldTracker scrapes tgju.org for the 18-karat gram gold price and 365-day history, then computes RSI, Stochastic, MACD, Bollinger Bands, CCI, ADX/DI, ATR and EMA (20/50/200, golden/death cross) to produce a weighted buy/sell signal.",
@@ -346,7 +358,7 @@ const I18N = {
   "chart.legend.tenkan":"تنکان (۹)","chart.legend.kijun":"کیجون (۲۶)","chart.legend.kumo":"ابر کومو","chart.legend.chikou":"چیکو (−۲۶)","chart.future":"آینده","chart.indIchimoku":"ایچیموکو","chart.indBollinger":"بولینگر",
   "settings.title":"تنظیمات","settings.language":"زبان","settings.lang.fa":"فارسی","settings.lang.en":"English",
   "settings.thresholds":"آستانه‌های سیگنال","settings.rsiBuy":"آستانه خرید RSI","settings.rsiSell":"آستانه فروش RSI",
-  "settings.priceThresholds":"آستانه‌های قیمت","settings.buyPrice":"آستانه قیمت خرید","settings.sellPrice":"آستانه قیمت فروش","settings.priceHint":"با عبورِ قیمتِ زنده از عددِ شما هشدار بده. خرید = قیمت به عددِ شما رسید یا بالاتر رفت؛ فروش = قیمت به عددِ شما رسید یا پایین‌تر آمد. خالی = خاموش.","settings.buyPricePh":"مثلاً ۲،۵۰۰،۰۰۰","settings.sellPricePh":"مثلاً ۲،۰۰۰،۰۰۰",
+  "settings.priceThresholds":"آستانه‌های قیمت","settings.buyPrice":"آستانه قیمت خرید","settings.sellPrice":"آستانه قیمت فروش","settings.priceHint":"با عبورِ قیمتِ زنده از عددِ شما هشدار بده. خرید = قیمت به عددِ شما رسید یا بالاتر رفت؛ فروش = قیمت به عددِ شما رسید یا پایین‌تر آمد. خالی = خاموش. اعداد به ریال هستند — همان واحدِ قیمتِ نمایش‌داده‌شده.","settings.buyPricePh":"مثلاً ۲۷۰،۰۰۰،۰۰۰","settings.sellPricePh":"مثلاً ۲۵۰،۰۰۰،۰۰۰","settings.curPriceHint":"قیمتِ فعلی: {p} ریال",
   "settings.buyScore":"امتیاز خرید","settings.sellScore":"امتیاز فروش","settings.refresh":"به‌روزرسانی خودکار","settings.refresh.off":"خاموش","settings.liveData":"داده‌ی زنده","settings.liveDataHint":"قیمتِ زنده از tgju.org از طریقِ یک Workerِ ابری خونده می‌شه (پیش‌فرض: یک Workerِ آماده — سریع و مطمئن). برایِ سرعت/حریمِ خصوصیِ بیشتر، Workerِ شخصیِ خودت رو در www.cloudflare.com بساز (رایگان، ۲ دقیقه) و آدرسش رو اینجا بذار.","status.live":"زنده","status.cached":"ذخیره‌شده","status.offline":"آفلاین",
   "settings.source":"منبع داده","settings.about":"درباره برنامه",
   "settings.aboutText":"GoldTracker داده‌ی قیمت طلای ۱۸ عیار و تاریخچه‌ی ۳۶۵ روزه را از tgju.org می‌خواند و با RSI، استوکاستیک، MACD، باندهای بولینگر، CCI، ADX/DI، ATR و EMA (۲۰/۵۰/۲۰۰ و تقاطع طلایی/مرگ)، یک سیگنال وزن‌دار خرید/فروش می‌سازد.",
@@ -650,33 +662,64 @@ function firePriceAlert(dir, price){
 // seconds) and only fall back to the constructor on desktop browsers if no SW is
 // available. Returns {ok:true} or {ok:false,reason}.
 async function browserNotify(title, body, tag){
-  if(!("Notification" in window)||Notification.permission!=="granted")return {ok:false,reason:"noperm"};
+  // Always show the in-page banner first — it is the guaranteed-visible layer on
+  // desktop, where Windows Focus Assist / Chrome's site-level notification
+  // override / quiet-messaging cooldown can SILENTLY suppress the system toast
+  // (showNotification resolves without error, the code reports "sent", but
+  // nothing appears). The banner fires while the tab is visible; the system
+  // notification below still fires for the background-tab case.
+  showInPageNotif(title, body);
+  if(!("Notification" in window))return {ok:false,reason:"noapi",banner:true};
+  if(Notification.permission!=="granted")return {ok:false,reason:"noperm",banner:true};
   const opts={body, tag:tag||("gt-"+Date.now()), requireInteraction:false};
   try{
     if("serviceWorker" in navigator){
-      // Use getRegistration() (matches the diagnostic). A registration can exist
-      // BEFORE navigator.serviceWorker.ready resolves — and ready only fires when
-      // a worker is ACTIVE, so the old ready-only wait timed out (7s) on a
-      // registered-but-still-activating SW, then fell back to new Notification()
-      // which throws on Android Chrome. If no registration exists yet, register
-      // sw.js, then wait up to 5s for activation before calling showNotification.
       let reg=await navigator.serviceWorker.getRegistration();
-      if(!reg){ try{ reg=await navigator.serviceWorker.register("sw.js"); }catch(e){ return {ok:false,reason:"regfail: "+((e&&e.message)||String(e))}; } }
+      if(!reg){ try{ reg=await navigator.serviceWorker.register("sw.js"); }catch(e){ return {ok:false,reason:"regfail: "+((e&&e.message)||String(e)),banner:true}; } }
+      // Wait for an ACTIVE worker before calling showNotification. A registered
+      // but not-yet-activated SW (installing/waiting) makes showNotification a
+      // silent no-op on some browsers. navigator.serviceWorker.ready resolves
+      // only once a worker is active; re-fetch the reg afterwards so reg.active
+      // is populated before the call.
       if(reg && !reg.active){
         try{ await Promise.race([navigator.serviceWorker.ready, new Promise(r=>setTimeout(()=>r(null),5000))]); }catch(e){}
+        try{ reg=await navigator.serviceWorker.getRegistration(); }catch(e){}
       }
-      if(reg && reg.showNotification){
+      if(reg && reg.active && reg.showNotification){
         // AWAIT showNotification so an async rejection is captured as the reason
         // instead of returning a false {ok:true} (silent failure).
         await reg.showNotification(title,opts);
-        return {ok:true};
+        return {ok:true,method:"sw",banner:true};
       }
+      // reg exists but no active worker after the wait → fall through to the
+      // page-level constructor (works on desktop Chrome/Firefox/Edge/Safari;
+      // throws on Android Chrome + iOS Safari, hence the SW path above).
     }
-    // fallback: new Notification (desktop only; throws on Android Chrome/iOS).
     const n=new Notification(title,opts);
     n.onclick=()=>{try{window.focus();n.close()}catch(e){}};
-    return {ok:true};
-  }catch(e){ return {ok:false,reason:(e&&e.message)||String(e)}; }
+    return {ok:true,method:"page",banner:true};
+  }catch(e){ return {ok:false,reason:(e&&e.message)||String(e),banner:true}; }
+}
+// In-page banner renderer. Color follows the title's leading emoji: 📈 → buy
+// (green), 📉 → sell (red), else neutral (cyan). Auto-dismisses after 9s or on
+// click. Stacks multiple alerts vertically; pointer events pass through the
+// container so it never blocks the UI underneath.
+function showInPageNotif(title, body){
+  try{
+    let c=document.getElementById("inpageNotif");
+    if(!c){c=document.createElement("div"); c.id="inpageNotif"; document.body.appendChild(c);}
+    const s=String(title||"");
+    const kind=s.indexOf("📈")===0?" buy":(s.indexOf("📉")===0?" sell":"");
+    const item=document.createElement("div");
+    item.className="inpageNotifItem"+kind;
+    const tt=document.createElement("div"); tt.className="t"; tt.textContent=title; item.appendChild(tt);
+    const bb=document.createElement("div"); bb.className="b"; bb.textContent=body; item.appendChild(bb);
+    c.appendChild(item);
+    const close=()=>{ item.classList.add("out"); setTimeout(()=>{try{item.remove()}catch(e){}},300); };
+    item.onclick=close;
+    void item.offsetWidth; item.classList.add("in");   // force reflow → transition fires
+    setTimeout(close, 9000);
+  }catch(e){}
 }
 // Collect the full notification state for the test button's diagnostic report:
 // origin, secure-context flag, permission, SW API presence, SW registration
@@ -1120,7 +1163,14 @@ function renderSettings(){
   // user can type freely mid-number without the cursor jumping.
   const pth=document.getElementById("priceThrRows");
   if(pth){
+    // Show the current live price (in rials) above the fields so the user always
+    // sees the magnitude to set the threshold against — live.price is the exact
+    // number the threshold is compared to. Falls back to nothing if no live price
+    // yet (cached/offline).
+    const curLive=(state.data.live&&state.data.live.price)||0;
+    const curLine=curLive>0?t("settings.curPriceHint").replace("{p}",fmtPriceInput(curLive)):"";
     pth.innerHTML=
+      (curLine?'<div class="proxyHint" style="margin-top:0">'+curLine+'</div>':'')+
       '<div class="stepRow"><span class="lab">'+t("settings.buyPrice")+'</span><input class="priceInput" id="buyPriceInput" inputmode="numeric" autocomplete="off" placeholder="'+t("settings.buyPricePh")+'" value="'+fmtPriceInput(state.buyPrice)+'"></div>'+
       '<div class="stepRow"><span class="lab">'+t("settings.sellPrice")+'</span><input class="priceInput" id="sellPriceInput" inputmode="numeric" autocomplete="off" placeholder="'+t("settings.sellPricePh")+'" value="'+fmtPriceInput(state.sellPrice)+'"></div>';
     const wire=(id,key)=>{const el=document.getElementById(id);if(!el)return;
@@ -1235,7 +1285,7 @@ function renderNotif(){
         const title="✅ "+(fa?"نوتیف تست":"Test alert");
         const body=fa?"اگر این را می‌بینی، هشدارهای مرورگر درست کار می‌کنند.":"Browser alerts work — you'll be notified on signal change.";
         const res=await browserNotify(title, body, "gold-test-"+Date.now());
-        if(res.ok){ flash("ok", fa?"نوتیفِ تست ارسال شد. ✅":"Test notification sent."); }
+        if(res.ok){ const m=res.method==="sw"?(fa?" از طریقِ Service Worker":" via Service Worker"):(res.method==="page"?(fa?" از طریقِ صفحه":" page-level"):""); flash("ok", fa?`نوتیفِ تست ارسال شد ✅${m}<br><span style="opacity:.75;font-size:.78rem">اگر پنجره‌ی سیستم دیده نشد ولی این هشدارِ داخلِ صفحه را می‌بینی، ویندوز یا کروم نوتیفِ سیستم را بی‌صدا مسدود کرده — <b>Focus Assist</b> (quiet hours) یا تنظیماتِ نوتیفِ این سایت در <b>chrome://settings/content/notifications</b> را بررسی کن.</span>`:`Test notification sent ✅${m}<br><span style="opacity:.75;font-size:.78rem">If the system toast didn't appear but you see this in-page alert, Windows or Chrome silently blocked the system notification — check <b>Focus Assist</b> or this site's setting in <b>chrome://settings/content/notifications</b>.</span>`); }
         else{
           const d=await notifDiagnose();
           const swOk = d.swReg && d.swReg!=="timeout";
