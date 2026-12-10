@@ -161,13 +161,15 @@ canvas{display:block; width:100%; max-width:100%; height:auto; touch-action:none
    Assist, Chrome site-level override, quiet-messaging cooldown) without
    throwing — so this banner always renders in the page too. */
 #inpageNotif{position:fixed; top:10px; left:0; right:0; z-index:9999; display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none; padding:0 12px; box-sizing:border-box}
-.inpageNotifItem{pointer-events:auto; width:100%; max-width:460px; background:var(--bgE2); border:1px solid var(--bd); border-inline-start:4px solid var(--cyan); border-radius:10px; padding:10px 12px; box-shadow:0 8px 28px rgba(0,0,0,.55); opacity:0; transform:translateY(-12px); transition:opacity .25s ease, transform .25s ease; cursor:pointer; font-size:.88rem}
+.inpageNotifItem{position:relative; pointer-events:auto; width:100%; max-width:460px; background:var(--bgE2); border:1px solid var(--bd); border-inline-start:4px solid var(--cyan); border-radius:10px; padding:10px 12px; padding-inline-end:26px; box-shadow:0 8px 28px rgba(0,0,0,.55); opacity:0; transform:translateY(-12px); transition:opacity .25s ease, transform .25s ease; cursor:pointer; font-size:.88rem}
 .inpageNotifItem.in{opacity:1; transform:translateY(0)}
 .inpageNotifItem.out{opacity:0; transform:translateY(-12px)}
 .inpageNotifItem.buy{border-inline-start-color:var(--green)}
 .inpageNotifItem.sell{border-inline-start-color:var(--red)}
 .inpageNotifItem .t{font-weight:700; color:var(--txt); margin-bottom:3px; line-height:1.4}
 .inpageNotifItem .b{color:var(--dim); line-height:1.5; white-space:pre-line}
+.inpageNotifItem .x{position:absolute; inset-inline-end:6px; top:6px; color:var(--mut); font-size:.78rem; line-height:1; padding:3px 5px; cursor:pointer; border-radius:5px}
+.inpageNotifItem .x:hover{color:var(--fg); background:rgba(255,255,255,.06)}
 /* live status badge (dashboard header) */
 .liveBadge{display:inline-flex; align-items:center; gap:5px; font-size:.7rem; font-weight:600; padding:3px 9px; border-radius:999px; white-space:nowrap}
 .liveBadge .dot{width:7px; height:7px; border-radius:50%; display:inline-block}
@@ -671,7 +673,11 @@ async function browserNotify(title, body, tag){
   showInPageNotif(title, body);
   if(!("Notification" in window))return {ok:false,reason:"noapi",banner:true};
   if(Notification.permission!=="granted")return {ok:false,reason:"noperm",banner:true};
-  const opts={body, tag:tag||("gt-"+Date.now()), requireInteraction:false};
+  // requireInteraction:true keeps the system toast on screen until the user
+  // dismisses it (Chrome/Edge/Firefox desktop) — Windows toasts otherwise
+  // auto-close in ~5s, so a price alert could vanish before the user sees it.
+  // Ignored on Android Chrome + iOS (they auto-dismiss to the shade anyway).
+  const opts={body, tag:tag||("gt-"+Date.now()), requireInteraction:true};
   try{
     if("serviceWorker" in navigator){
       let reg=await navigator.serviceWorker.getRegistration();
@@ -701,24 +707,31 @@ async function browserNotify(title, body, tag){
   }catch(e){ return {ok:false,reason:(e&&e.message)||String(e),banner:true}; }
 }
 // In-page banner renderer. Color follows the title's leading emoji: 📈 → buy
-// (green), 📉 → sell (red), else neutral (cyan). Auto-dismisses after 9s or on
-// click. Stacks multiple alerts vertically; pointer events pass through the
-// container so it never blocks the UI underneath.
+// (green), 📉 → sell (red), else neutral (cyan). PERSISTENT until clicked (no
+// auto-dismiss) so the alert can't be missed — mirrors requireInteraction:true.
+// Stacks vertically, capped at 4 (oldest drops off); a ✕ button top-end closes.
+// Pointer events pass through the container so it never blocks the UI underneath.
 function showInPageNotif(title, body){
   try{
     let c=document.getElementById("inpageNotif");
     if(!c){c=document.createElement("div"); c.id="inpageNotif"; document.body.appendChild(c);}
+    // Cap stacked banners so an unattended tab can't accumulate endlessly —
+    // the oldest drops off once a 5th would appear.
+    while(c.childElementCount>=4){ try{c.firstElementChild.remove();}catch(e){break;} }
     const s=String(title||"");
     const kind=s.indexOf("📈")===0?" buy":(s.indexOf("📉")===0?" sell":"");
     const item=document.createElement("div");
     item.className="inpageNotifItem"+kind;
     const tt=document.createElement("div"); tt.className="t"; tt.textContent=title; item.appendChild(tt);
     const bb=document.createElement("div"); bb.className="b"; bb.textContent=body; item.appendChild(bb);
+    const x=document.createElement("div"); x.className="x"; x.textContent="✕"; x.title=(state.lang==="fa"?"بستن":"close"); item.appendChild(x);
     c.appendChild(item);
+    // Persistent (no auto-dismiss) so the alert can't be missed — mirrors the
+    // requireInteraction:true system toast. Closes on click anywhere on the item
+    // (the ✕ click bubbles up to the same handler).
     const close=()=>{ item.classList.add("out"); setTimeout(()=>{try{item.remove()}catch(e){}},300); };
     item.onclick=close;
     void item.offsetWidth; item.classList.add("in");   // force reflow → transition fires
-    setTimeout(close, 9000);
   }catch(e){}
 }
 // Collect the full notification state for the test button's diagnostic report:
