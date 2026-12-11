@@ -57,7 +57,7 @@ section{display:none} section.active{display:block}
 }
 .card{
   background:var(--bgE); border:1px solid var(--bd); border-radius:18px;
-  padding:16px; box-shadow:0 6px 24px rgba(0,0,0,.25);
+  padding:16px; box-shadow:0 6px 24px rgba(0,0,0,.25); margin-bottom:12px;
 }
 .row{display:flex; align-items:baseline; justify-content:space-between; gap:8px}
 .title{font-size:.95rem; font-weight:600}
@@ -80,7 +80,7 @@ section{display:none} section.active{display:block}
 .secTitle{color:var(--cyan); font-size:.82rem; font-weight:600; margin:16px 0 8px}
 .signalBox{
   background:var(--bgE); border:1px solid var(--bd); border-radius:16px;
-  padding:18px; margin-top:12px; text-align:center;
+  padding:18px; margin-top:12px; margin-bottom:12px; text-align:center;
 }
 .badge{
   display:inline-flex; flex-direction:column; align-items:center; gap:2px;
@@ -206,6 +206,15 @@ nav{
 .tab.on .ic,.tab.on .lb{color:var(--cyan)}
 .tab.on .lb{font-weight:700}
 .tab.on::before{content:""; position:absolute; top:0; left:50%; transform:translateX(-50%); width:18px; height:3px; border-radius:999px; background:var(--cyan)}
+.marketSwitch{display:flex; gap:6px; padding:8px 12px; max-width:560px; margin:0 auto 4px}
+.marketSwitch .mkt{flex:1; padding:9px 4px; border:1px solid var(--bd); background:var(--bgE); color:var(--mut); border-radius:11px; font-size:.82rem; font-weight:600; cursor:pointer; text-align:center; transition:.2s}
+.marketSwitch .mkt.on{border-color:var(--cyan); color:var(--cyan); background:rgba(34,227,212,.12); box-shadow:0 0 14px rgba(34,227,212,.18)}
+.gaugeLegend{display:flex; justify-content:center; gap:16px; flex-wrap:wrap; font-size:.72rem; margin-top:3px; color:var(--dim)}
+.ratioGrid{display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; font-size:.85rem; align-items:center}
+.ratioGrid .rl{color:var(--dim); font-size:.78rem}
+.ratioGrid .rv{color:var(--txt); font-weight:700; direction:ltr; text-align:left}
+.anote{color:var(--dim); font-size:.73rem; line-height:1.6; margin-top:10px}
+@media(max-width:380px){.ratioGrid{grid-template-columns:1fr}}
 @media (max-width:360px){.price{font-size:1.5rem} .stat .v{font-size:.72rem}}
 /* pull-to-refresh (swipe down on dashboard) */
 #pullIndicator{
@@ -237,6 +246,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 </header>
 <div id="pullIndicator"><span class="ic">↻</span> <span id="pullTxt">↓ برای به‌روزرسانی بکش</span></div>
 <main>
+  <div id="marketSwitch" class="marketSwitch"></div>
   <div class="banner" id="banner" style="display:none"></div>
   <div class="installHint" id="installHint"><span>📱 برای نصب روی صفحه‌ی اصلی: در Safari دکمه‌ی Share › «Add to Home Screen»</span><span class="x" id="installHintX">×</span></div>
 
@@ -283,6 +293,9 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
       <div class="proxyHint" data-i="settings.priceHint"></div>
       <div id="priceThrRows"></div>
     </div>
+    <!-- reference rates removed: the dollar is now fetched LIVE from tgju.org
+         (profile/price_dollar_rl) and housing is a fixed monthly benchmark, so
+         there is nothing for the user to enter here. -->
     <div class="setcard"><h3 data-i="settings.refresh"></h3><div class="segRow" id="refreshSeg"></div></div>
     <div class="setcard"><h3 data-i="settings.liveData"></h3><div class="proxyHint" data-i="settings.liveDataHint"></div><input class="proxyInput" id="proxyInput" type="text" placeholder="https://gold-relay.your-sub.workers.dev" autocomplete="off" spellcheck="false"></div>
     <div class="setcard" id="notifCard"><h3 data-i="notif.title"></h3>
@@ -308,6 +321,29 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
     <button class="reset" data-i="settings.reset"></button>
     <div class="disclaimer" id="defaultsNote"></div>
   </section>
+
+  <section id="housing">
+    <div class="card" id="housingPriceCard"></div>
+    <div class="secTitle" data-i="housing.analysis"></div>
+    <div class="card" id="housingGaugeCard" style="padding:6px 8px 2px"></div>
+    <div class="card" id="housingRatiosCard" style="padding:10px 12px"></div>
+  </section>
+
+  <section id="stock">
+    <div class="card" id="stockPriceCard"></div>
+    <div class="secTitle" data-i="stock.analysis"></div>
+    <div class="card" id="stockGaugeCard" style="padding:6px 8px 2px"></div>
+    <div class="card" style="padding:6px"><canvas id="stockChartCanvas" width="600" height="220" style="touch-action:none;width:100%;max-width:100%;height:auto"></canvas></div>
+    <div class="card" id="stockRatiosCard" style="padding:10px 12px"></div>
+  </section>
+
+  <section id="dollar">
+    <div class="card" id="dollarPriceCard"></div>
+    <div class="secTitle" data-i="dollar.analysis"></div>
+    <div class="card" id="dollarGaugeCard" style="padding:6px 8px 2px"></div>
+    <div class="card" style="padding:6px"><canvas id="dollarChartCanvas" width="600" height="220" style="touch-action:none;width:100%;max-width:100%;height:auto"></canvas></div>
+    <div class="card" id="dollarRatiosCard" style="padding:10px 12px"></div>
+  </section>
 </main>
 <nav id="tabbar"></nav>
 </div>
@@ -318,6 +354,11 @@ const FETCHED = "2026-11-29T12:26";
 const I18N = {
  en:{ "app.title":"Gold Tracker","app.subtitle":"18K Gold • tgju.org",
   "tab.dashboard":"Dashboard","tab.chart":"Chart","tab.signals":"Signals","tab.settings":"Settings",
+  "market.gold":"Gold","market.housing":"Housing","market.stock":"Stock","market.dollar":"Dollar",
+  "housing.title":"Tehran housing (per m²)","housing.analysis":"Investment analysis","housing.sqm":"per m²","housing.toman":"tomans","housing.gramsGold":"price / 18K gold","housing.usd":"price / USD","housing.unitGold":"18K gold price","housing.unitUsd":"Dollar price","housing.note":"Housing is a fixed monthly benchmark (Tehran avg); the dollar is read live from tgju.org. Score = grams-of-18K-gold per m² vs the multi-year norm (~18 g): fewer grams → housing cheaper vs gold → buy signal.",
+  "stock.title":"TEDPIX (TSE total index)","stock.analysis":"Investment analysis","stock.points":"points","stock.perGold":"price / 18K gold","stock.perUsd":"price / USD","stock.note":"Index + history from tgju.org/profile/gc30. Score = the same weighted indicator engine (RSI/MACD/EMA/…) as gold, applied to the TEDPIX daily series.","stock.fetching":"Fetching index…","stock.fail":"Index fetch failed — showing last cached value.",
+  "dollar.title":"Free-market dollar (per USD)","dollar.analysis":"Investment analysis","dollar.toman":"tomans","dollar.perGold":"USD / gram 18K gold","dollar.note":"Price + history from tgju.org/profile/price_dollar_rl. Score = the same weighted indicator engine (RSI/MACD/EMA/…) as gold, applied to the dollar's daily series.","dollar.fetching":"Fetching dollar…","dollar.fail":"Dollar fetch failed — showing last cached value.",
+  "settings.refRates":"Reference rates (other markets)","settings.dollarRate":"Dollar (free market, toman)","settings.housingRate":"Tehran housing (toman / m²)","settings.refHint":"The housing + stock sections use these. tgju's dollar page has a redirect bug, so set the current free-market dollar. Housing is monthly — update from kilid.com reports.",
   "price.title":"Gram 18K Gold","price.rials":"Rials","price.date":"Time","price.lastUpdate":"Last update",
   "signal.buy":"BUY","signal.sell":"SELL","signal.leanBuy":"Lean Buy","signal.leanSell":"Lean Sell","signal.hold":"Hold",
   "signal.recommendation":"Recommendation","signal.score":"Signal score","signal.reasons":"Why",
@@ -345,6 +386,11 @@ const I18N = {
   "notif.lastCheck":"Last check","notif.lastSignal":"Last signal","notif.never":"never","notif.bridgeOnly":"Background alerts work only in the Android app.","notif.checkNow":"Check now","notif.checking":"Checking…","notif.computed":"Computed now","notif.error":"Error","notif.stale":"No recent check — alarm likely blocked (Doze / app force-stopped)","notif.neverChecked":"No check yet — tap 'Check now'","notif.batteryFix":"Battery optimization settings (Doze)","notif.batteryHint":"In the list, find GoldTracker and set it to \"Don't optimize\"" },
  fa:{ "app.title":"ردیاب طلا","app.subtitle":"طلای ۱۸ عیار • tgju.org",
   "tab.dashboard":"داشبورد","tab.chart":"نمودار","tab.signals":"سیگنال‌ها","tab.settings":"تنظیمات",
+  "market.gold":"طلا","market.housing":"مسکن","market.stock":"بورس","market.dollar":"دلار",
+  "housing.title":"مسکن تهران (هر متر)","housing.analysis":"تحلیلِ سرمایه‌گذاری","housing.sqm":"هر متر","housing.toman":"تومان","housing.gramsGold":"قیمت / طلای ۱۸","housing.usd":"قیمت / دلار","housing.unitGold":"قیمت طلای ۱۸","housing.unitUsd":"قیمت دلار","housing.note":"مسکن مرجعِ ماهانه‌ی ثابت (میانگینِ تهران) است و نرخِ دلار زنده از tgju.org خونده می‌شود. امتیاز = گرمِ طلای ۱۸ به‌ازایِ هر متر در برابرِ هنجارِ چندساله (~۱۸ گرم): هرچه گرم کمتر → مسکن ارزون‌تر از طلا → سیگنالِ خرید.",
+  "stock.title":"شاخص کل بورس (TEDPIX)","stock.analysis":"تحلیلِ سرمایه‌گذاری","stock.points":"واحد","stock.perGold":"قیمت / طلای ۱۸","stock.perUsd":"قیمت / دلار","stock.note":"شاخص + تاریخچه از tgju.org/profile/gc30. امتیاز = همان موتورِ اندیکاتورِ وزن‌دارِ طلا (RSI/MACD/EMA/…) روی سریِ روزانه‌ی TEDPIX.","stock.fetching":"در حال دریافتِ شاخص…","stock.fail":"دریافتِ شاخص ناموفق بود — آخرین مقدارِ ذخیره‌شده نشان داده می‌شود.",
+  "dollar.title":"دلار آزاد (هر دلار)","dollar.analysis":"تحلیلِ سرمایه‌گذاری","dollar.toman":"تومان","dollar.perGold":"دلار/گرم طلای ۱۸","dollar.note":"قیمت + تاریخچه از tgju.org/profile/price_dollar_rl. امتیاز = همان موتورِ اندیکاتورِ وزن‌دارِ طلا (RSI/MACD/EMA/…) روی سریِ روزانه‌ی دلار.","dollar.fetching":"در حال دریافتِ دلار…","dollar.fail":"دریافتِ دلار ناموفق بود — آخرین مقدارِ ذخیره‌شده نشان داده می‌شود.",
+  "settings.refRates":"نرخ‌های مرجع (بازارهای دیگر)","settings.dollarRate":"دلار (آزاد، تومان)","settings.housingRate":"مسکن تهران (تومان/متر)","settings.refHint":"بخش‌های مسکن + بورس از این نرخ‌ها استفاده می‌کنند. صفحه‌ی دلارِ tgju باگِ ریدایرکت دارد؛ پس نرخِ دلارِ آزادِ روز را وارد کنید. مسکن ماهانه‌ست — از گزارش‌های kilid.com به‌روز کنید.",
   "price.title":"طلای ۱۸ عیار (گرم)","price.rials":"ریال","price.date":"زمان","price.lastUpdate":"آخرین بروزرسانی",
   "signal.buy":"خرید","signal.sell":"فروش","signal.leanBuy":"میل به خرید","signal.leanSell":"میل به فروش","signal.hold":"نگه‌داری",
   "signal.recommendation":"توصیه","signal.score":"امتیاز سیگنال","signal.reasons":"چرا",
@@ -528,14 +574,14 @@ const ACOLOR={BUY:"var(--buy)",SELL:"var(--sell)",LEAN_BUY:"var(--lbuy)",LEAN_SE
 // + thresholds + sliders move to the 0..100 axis. Default thresholds 70/30.
 // (v6 kept the confluence gate + MACD-hist-turn + 5-day cooldown from v5.)
 const CFG_VERSION=7;
-const DEFAULTS={rsiBuy:30,rsiSell:70,buyScore:70,sellScore:30,_v:CFG_VERSION};
+const DEFAULTS={rsiBuy:30,rsiSell:70,buyScore:70,sellScore:30,dollarRate:350000,housingRate:270000000,_v:CFG_VERSION};
 // Personal Cloudflare Worker that relays tgju.org live prices (bypasses CORS).
 // The proxyUrl default — also restored by the "Reset to defaults" button.
 const PROXY_DEFAULT="https://plain1.enayati-farhad.workers.dev/";
 
 // ---------- state ----------
 const CUR_VER="4.1";
-const state={lang:"fa", tab:"dashboard", cfg:{...DEFAULTS}, range:90, refresh:30, proxyUrl:PROXY_DEFAULT, indicator:"ichimoku", ver:CUR_VER, notifBrowserOn:false, buyPrice:0, sellPrice:0, priceAlertDir:null, data:DATA, lastUpdate: Date.parse(DATA.fetched_at)||Date.now(), lastSuccess:0};
+const state={lang:"fa", tab:"dashboard", market:"gold", cfg:{...DEFAULTS}, range:90, refresh:30, proxyUrl:PROXY_DEFAULT, indicator:"ichimoku", ver:CUR_VER, notifBrowserOn:false, buyPrice:0, sellPrice:0, priceAlertDir:null, data:DATA, stock:null, dollar:null, lastUpdate: Date.parse(DATA.fetched_at)||Date.now(), lastSuccess:0};
 loadSettings();
 // Register the PWA service worker (sw.js) so browser notifications can use
 // registration.showNotification() — required on iOS Safari 16.4+, more reliable
@@ -592,10 +638,34 @@ function persistData(){try{const d=state.data;localStorage.setItem("goldtracker_
 function pushConfigToNative(){try{if(window.Android&&Android.setSignalConfig){Android.setSignalConfig(state.cfg.rsiBuy|0,state.cfg.rsiSell|0,state.cfg.buyScore|0,state.cfg.sellScore|0)}if(window.Android&&Android.setProxyUrl){Android.setProxyUrl(state.proxyUrl||"")}if(window.Android&&Android.setPriceAlerts){Android.setPriceAlerts(state.buyPrice|0,state.sellPrice|0)}}catch(e){}}
 
 function applyLang(){document.documentElement.lang=state.lang;document.documentElement.dir=state.lang==="fa"?"rtl":"ltr";document.body.classList.toggle("lang-en",state.lang==="en");document.querySelectorAll("[data-i]").forEach(el=>{el.textContent=t(el.dataset.i)});document.querySelectorAll("[data-i-placeholder]").forEach(el=>{el.placeholder=t(el.dataset.iPlaceholder)});render()}
-function setTab(tab){state.tab=tab;document.querySelectorAll("section").forEach(s=>s.classList.toggle("active",s.id===tab));document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.tab===tab));window.scrollTo(0,0);
+function setTab(tab){state.tab=tab;applyMarket();window.scrollTo(0,0);
   // The chart canvas is drawn into a hidden element on first load (clientWidth=0),
   // so the initial draw is blank. Redraw it once the chart tab is actually visible.
   if(tab==="chart"){const redraw=()=>{const s=buildSignal(effectiveVals(),state.cfg);renderChartHint();renderChart();renderLegend();renderChartSummary(s)};requestAnimationFrame(redraw);setTimeout(redraw,60)}}
+// ---------- multi-market navigation (gold / housing / stock) ----------
+function setMarket(m){
+  state.market=m;
+  if(m!=="gold") state.tab=m;                       // housing/stock/dollar IS the active view
+  else if(state.tab==="housing"||state.tab==="stock"||state.tab==="dollar") state.tab="dashboard";
+  applyMarket(); window.scrollTo(0,0);
+  if(m==="housing") renderHousing();
+  else if(m==="stock") renderStock();
+  else if(m==="dollar") renderDollar();
+}
+function applyMarket(){
+  const active=state.market==="gold"?state.tab:state.market;
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("active",s.id===active));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.tab===active));
+  const tb=document.getElementById("tabbar"); if(tb) tb.style.display=state.market==="gold"?"":"none";
+  document.querySelectorAll("#marketSwitch .mkt").forEach(b=>b.classList.toggle("on",b.dataset.market===state.market));
+}
+function renderMarketSwitch(){
+  const el=document.getElementById("marketSwitch"); if(!el)return;
+  const mkts=[["gold","🥇","market.gold"],["housing","🏠","market.housing"],["stock","📈","market.stock"],["dollar","💵","market.dollar"]];
+  el.innerHTML=mkts.map(([k,ic,l])=>`<button class="mkt ${state.market===k?"on":""}" data-market="${k}">${ic} <span>${t(l)}</span></button>`).join("");
+  el.querySelectorAll(".mkt").forEach(b=>b.onclick=()=>setMarket(b.dataset.market));
+}
+function goSettings(){setMarket("gold");setTab("settings");}
 
 // ---------- rendering ----------
 // Foreground fast-path for signal notifications: the web app recomputes the
@@ -782,10 +852,11 @@ function render(){
   const sig=vals.length>=30?buildSignal(vals,state.cfg):null;
   if(sig) maybeNotifyWeb(sig);
   const _lp=state.data.live&&state.data.live.price; if(_lp) checkPriceAlerts(_lp);
-  renderHeader();renderBanner();renderPrice(sig);renderBadge(sig);renderGauge(sig);
+  renderHeader();renderMarketSwitch();renderBanner();renderPrice(sig);renderBadge(sig);renderGauge(sig);
   renderMarketState(sig);renderPerf();renderRange365();
   renderChartHint();renderIndToggle();renderChart();renderLegend(sig);renderChartSummary(sig);
   renderSignals(sig);renderSettings();renderNotif();renderTabs();renderSrc();renderLiveBadge();
+  if(state.market==="housing")renderHousing(); else if(state.market==="stock")renderStock(); else if(state.market==="dollar")renderDollar();
 }
 
 function renderHeader(){}
@@ -823,42 +894,190 @@ function renderBadge(sig){
   el.innerHTML=`<div class="badge" style="border-color:${c};color:${c};box-shadow:0 0 22px ${c.replace("var(","").replace(")","").includes("buy")?"#39ff7a55":sig.action==="SELL"?"#ff4d6d55":"#ffd23f55"}"><span class="lbl">${actionLabel(sig.action)}</span><span class="sc">${fmt(sig.score)}/${fmt(100)}</span></div>`;
   sl.textContent=t("signal.score")+": "+fmt(sig.score)+"/"+fmt(100);
 }
-// Speedometer gauge: a semicircular 0..100 dial with three colored zones (red sell
-// ≤ sellScore, yellow hold, green buy ≥ buyScore), a needle at the current score, and
-// labeled tick markers at the sell (min) + buy (max) thresholds. Renders as inline SVG.
+// Reusable semicircular 0..100 speedometer. sellThr/buyThr mark the zone
+// boundaries (red ≤ sell, yellow mid, green ≥ buy); the needle points at `score`.
+// Threshold VALUES sit in a legend row BELOW the dial (not on the arc) so the
+// labels never overlap the needle/arc — + the dial is shorter/cleaner. Shared by
+// the gold, housing + stock sections.
+function gaugeSVG(score, sellThr, buyThr){
+  const fa=state.lang==="fa";
+  const f=v=>fa?faDigits(String(v)):String(v);
+  const sell=Math.max(5,Math.min(50,+sellThr||30));
+  const buy=Math.max(50,Math.min(95,+buyThr||70));
+  const s=Math.max(0,Math.min(100,+score||0));
+  const cx=120, cy=110, R=92;
+  const ang=v=>Math.PI*(1-v/100);                  // 0→π (left), 100→0 (right)
+  const pt=(v,r)=>[cx+r*Math.cos(ang(v)), cy-r*Math.sin(ang(v))];
+  const arc=(a,b,r)=>{const[sx,sy]=pt(a,r),[ex,ey]=pt(b,r);return `M${sx.toFixed(1)} ${sy.toFixed(1)} A${r} ${r} 0 0 1 ${ex.toFixed(1)} ${ey.toFixed(1)}`;};
+  const [nx,ny]=pt(s,R-14);
+  const tick=v=>{const[x1,y1]=pt(v,R-7),[x2,y2]=pt(v,R+3);return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--txt)" stroke-width="2" stroke-linecap="round"/>`;};
+  const T=(x,y,a,fill,fs,w,txt)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" fill="${fill}" font-size="${fs}" font-weight="${w}">${txt}</text>`;
+  const needle=s<=sell?"var(--red)":s>=buy?"var(--green)":"var(--yellow)";
+  // Legend order matches the dial (0=sell on the LEFT, 100=buy on the RIGHT) in
+  // BOTH directions: RTL(fa) lays flex right→left so buy must come FIRST (→right);
+  // LTR(en) lays left→right so sell comes first (→left).
+  const sL=`${fa?"فروش ≤":"sell ≤"}${f(sell)}`, hL=fa?"نگه‌داری":"hold", bL=`${fa?"خرید ≥":"buy ≥"}${f(buy)}`;
+  const legend=(fa?[[bL,"var(--green)"],[hL,"var(--yellow)"],[sL,"var(--red)"]]:[[sL,"var(--red)"],[hL,"var(--yellow)"],[bL,"var(--green)"]]).map(([txt,col])=>`<span style="color:${col}">${txt}</span>`).join("");
+  return `<svg viewBox="0 0 240 132" style="width:100%;max-width:320px;height:auto;display:block;margin:0 auto" font-family="inherit">
+  <path d="${arc(0,sell,R)}" fill="none" stroke="var(--red)" stroke-width="12" stroke-linecap="round" opacity=".88"/>
+  <path d="${arc(sell,buy,R)}" fill="none" stroke="var(--yellow)" stroke-width="12" stroke-linecap="round" opacity=".88"/>
+  <path d="${arc(buy,100,R)}" fill="none" stroke="var(--green)" stroke-width="12" stroke-linecap="round" opacity=".88"/>
+  ${tick(sell)}${tick(buy)}
+  <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${needle}" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="${cx}" cy="${cy}" r="6" fill="var(--txt)"/>
+  ${T(cx,cy+19,"middle","var(--txt)",24,800,f(s)+`<tspan font-size="12" font-weight="400" fill="var(--dim)">/${f(100)}</tspan>`)}
+</svg>
+<div class="gaugeLegend">${legend}</div>`;
+}
+// Gold gauge: score + thresholds from the live signal config.
 function renderGauge(sig){
   const el=document.getElementById("gaugeCard"); if(!el)return;
   if(!sig||sig.score==null||!isFinite(sig.score)){el.innerHTML="";return;}
+  el.innerHTML=gaugeSVG(sig.score, state.cfg.sellScore, state.cfg.buyScore);
+}
+// ---------- housing section (Tehran avg price / m²) ----------
+// Housing value is a monthly reference (user-set in Settings — kilid blocks scrapers).
+// Score = grams-of-18K-gold per m² vs the multi-year norm (~18 g): fewer grams →
+// housing cheaper relative to gold → buy signal. Dollar is display-only context.
+function renderHousing(){
+  const goldRial=(state.data.live&&state.data.live.price)||0;
+  const goldToman=goldRial?goldRial/10:0;           // rial→toman, per 18K gram
+  const housing=+state.cfg.housingRate||270000000;  // fixed monthly benchmark (toman per m²)
+  const dollar=dollarToman()||state.cfg.dollarRate||290000;  // toman per USD (live from tgju, fallback default)
+  const gramsPerSqm=goldToman?housing/goldToman:0;  // grams 18K per m²
+  const usdPerSqm=dollar?housing/dollar:0;
+  const g=gramsPerSqm;
+  const score=Math.max(0,Math.min(100,Math.round(100-(g-8)/20*100)));
+  const action=score>=70?"BUY":score<=30?"SELL":"HOLD";
   const fa=state.lang==="fa";
-  const f=v=>fa?faDigits(String(v)):String(v);
-  const buy=Math.max(50,Math.min(95,+state.cfg.buyScore||70));
-  const sell=Math.max(5,Math.min(50,+state.cfg.sellScore||30));
-  const s=Math.max(0,Math.min(100,sig.score|0));
-  const cx=120, cy=128, R=96;
-  const ang=val=>Math.PI*(1-val/100);              // 0→π (left), 100→0 (right)
-  const pt=(val,r)=>[cx+r*Math.cos(ang(val)), cy-r*Math.sin(ang(val))];
-  const arc=(a,b,r)=>{const[sx,sy]=pt(a,r),[ex,ey]=pt(b,r);return `M${sx.toFixed(1)} ${sy.toFixed(1)} A${r} ${r} 0 0 1 ${ex.toFixed(1)} ${ey.toFixed(1)}`;};
-  const [nx,ny]=pt(s,R-16);
-  const [s1x,s1y]=pt(sell,R), [s1ox,s1oy]=pt(sell,R+14);
-  const [b1x,b1y]=pt(buy,R),  [b1ox,b1oy]=pt(buy,R+14);
-  const [z0x,z0y]=pt(0,R+10), [z1x,z1y]=pt(100,R+10);
-  const needle=s<=sell?"var(--red)":s>=buy?"var(--green)":"var(--yellow)";
-  const T=(x,y,anchor,fill,fs,weight,txt)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" fill="${fill}" font-size="${fs}" font-weight="${weight}">${txt}</text>`;
-  el.innerHTML=
-`<svg viewBox="0 0 240 158" style="width:100%;max-width:330px;height:auto;display:block;margin:0 auto" font-family="inherit">
-  <path d="${arc(0,sell,R)}" fill="none" stroke="var(--red)" stroke-width="13" stroke-linecap="round"/>
-  <path d="${arc(sell,buy,R)}" fill="none" stroke="var(--yellow)" stroke-width="13" stroke-linecap="round"/>
-  <path d="${arc(buy,100,R)}" fill="none" stroke="var(--green)" stroke-width="13" stroke-linecap="round"/>
-  <line x1="${s1x.toFixed(1)}" y1="${s1y.toFixed(1)}" x2="${s1ox.toFixed(1)}" y2="${s1oy.toFixed(1)}" stroke="var(--txt)" stroke-width="2"/>
-  <line x1="${b1x.toFixed(1)}" y1="${b1y.toFixed(1)}" x2="${b1ox.toFixed(1)}" y2="${b1oy.toFixed(1)}" stroke="var(--txt)" stroke-width="2"/>
-  ${T(s1ox, s1oy+4, "middle", "var(--red)", 11, 700, (fa?"فروش ":"sell ")+f(sell))}
-  ${T(b1ox, b1oy+4, "middle", "var(--green)", 11, 700, (fa?"خرید ":"buy ")+f(buy))}
-  ${T(z0x, z0y+4, "start", "var(--dim)", 10, 400, f(0))}
-  ${T(z1x, z1y+4, "end", "var(--dim)", 10, 400, f(100))}
-  <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${needle}" stroke-width="3.5" stroke-linecap="round"/>
-  <circle cx="${cx}" cy="${cy}" r="6" fill="var(--txt)"/>
-  ${T(cx, cy+22, "middle", "var(--txt)", 22, 800, f(s)+`<tspan font-size="12" font-weight="400" fill="var(--dim)">/${f(100)}</tspan>`)}
-</svg>`;
+  const f=(v,d=0)=>fa?faDigits(fmt(v,d)):fmt(v,d);
+  const pc=document.getElementById("housingPriceCard");
+  if(pc)pc.innerHTML=`<div class="row"><span class="title">${t("housing.title")}</span><span class="unit">${t("housing.toman")}/${t("housing.sqm")}</span></div>
+    <div class="price" style="color:var(--cyan)">${fmt(housing,0)}</div>
+    <div class="updated">${fa?"مرجعِ ماهانه (آذر ۱۴۰۵) · نرخِ دلار از tgju.org":"monthly reference (Azar 1405) · dollar from tgju.org"}</div>`;
+  const gc=document.getElementById("housingGaugeCard"); if(gc)gc.innerHTML=gaugeSVG(score,30,70);
+  const rc=document.getElementById("housingRatiosCard");
+  if(rc)rc.innerHTML=`<div class="ratioGrid">
+      <span class="rl">${t("housing.unitGold")}</span><span class="rv">${goldToman?fmt(goldToman,0):"—"} ${t("housing.toman")}</span>
+      <span class="rl">${t("housing.unitUsd")}</span><span class="rv">${dollar?fmt(dollar,0):"—"} ${t("housing.toman")}</span>
+      <span class="rl">${t("housing.gramsGold")}</span><span class="rv">${gramsPerSqm?f(g,1):"—"}</span>
+      <span class="rl">${t("housing.usd")}</span><span class="rv">${usdPerSqm?f(usdPerSqm,0):"—"}</span>
+      <span class="rl">${t("signal.score")}</span><span class="rv" style="color:${ACOLOR[action]}">${actionLabel(action)} · ${f(score)}/${f(100)}</span>
+    </div><div class="anote">${t("housing.note")}</div>`;
+}
+// ---------- stock section (TEDPIX from tgju.org/profile/gc30) ----------
+// The gc30 profile page embeds the daily history as chartData:[[ts,val],...] — the
+// SAME format parseHistoryJS already reads for gold. We reuse it + feed the series
+// to buildSignal, so the stock gets the SAME weighted indicator score as gold.
+async function fetchStock(){
+  try{
+    const html=await tgjuFetch("https://www.tgju.org/profile/gc30");
+    const prices=parseHistoryJS(html);              // parseHistoryJS returns the closes array (NOT [ts,val] pairs)
+    if(!prices||prices.length<30)throw new Error("no history");
+    state.stock={prices, ts:Date.now()};
+    try{localStorage.setItem("gt_stock",JSON.stringify(state.stock));}catch(e){}
+    if(state.market==="stock")renderStock();
+  }catch(e){
+    try{state.stock=JSON.parse(localStorage.getItem("gt_stock")||"null");}catch(e){}
+    if(state.market==="stock")renderStock();
+  }
+}
+function renderStock(){
+  const el=document.getElementById("stockPriceCard"); if(!el)return;
+  const fa=state.lang==="fa";
+  const f=(v,d=0)=>fa?faDigits(fmt(v,d)):fmt(v,d);
+  const st=state.stock;
+  if(!st||!st.prices||st.prices.length<30){
+    el.innerHTML=`<div class="row"><span class="title">${t("stock.title")}</span></div><div class="updated">${t("stock.fetching")}</div>`;
+    fetchStock(); return;
+  }
+  const px=st.prices;
+  const price=px[px.length-1], prev=px.length>1?px[px.length-2]:price;
+  const chg=prev?((price-prev)/prev*100):0;
+  const sig=buildSignal(px,state.cfg);
+  const goldRial=(state.data.live&&state.data.live.price)||0;
+  const goldToman=goldRial?goldRial/10:0;
+  const dollar=dollarToman()||state.cfg.dollarRate||290000;
+  const perGold=goldToman?price/goldToman:0;
+  const perUsd=dollar?price/dollar:0;
+  const up=chg>=0;
+  el.innerHTML=`<div class="row"><span class="title">${t("stock.title")}</span><span class="unit">${t("stock.points")}</span></div>
+    <div class="price" style="color:var(--cyan)">${fmt(price,0)}</div>
+    <div class="row"><span class="change" style="color:${up?"var(--green)":"var(--red)"}">${up?"▲":"▼"} ${f(Math.abs(chg),2)}%</span></div>
+    <div class="updated">${fa?"منبع: tgju.org/profile/gc30":"source: tgju.org/profile/gc30"}</div>`;
+  const gc=document.getElementById("stockGaugeCard"); if(gc)gc.innerHTML=sig?gaugeSVG(sig.score,30,70):"";
+  const rc=document.getElementById("stockRatiosCard");
+  if(rc)rc.innerHTML=`<div class="ratioGrid">
+      <span class="rl">${t("housing.unitGold")}</span><span class="rv">${goldToman?fmt(goldToman,0):"—"} ${t("housing.toman")}</span>
+      <span class="rl">${t("housing.unitUsd")}</span><span class="rv">${dollar?fmt(dollar,0):"—"} ${t("housing.toman")}</span>
+      <span class="rl">${t("stock.perGold")}</span><span class="rv">${perGold?f(perGold,1):"—"}</span>
+      <span class="rl">${t("stock.perUsd")}</span><span class="rv">${perUsd?f(perUsd,0):"—"}</span>
+      <span class="rl">${t("signal.score")}</span><span class="rv" style="color:${ACOLOR[sig.action]}">${actionLabel(sig.action)} · ${f(sig.score)}/${f(100)}</span>
+    </div><div class="anote">${t("stock.note")}</div>`;
+  renderLineChart("stockChartCanvas",px);
+}
+function renderLineChart(canvasId, px){
+  const cv=document.getElementById(canvasId); if(!cv)return;
+  const ctx=cv.getContext("2d"); const W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const n=px.length;
+  const lo=Math.min(...px), hi=Math.max(...px), rng=hi-lo||1;
+  const x=i=>10+i/(n-1)*(W-20), y=v=>H-12-((v-lo)/rng)*(H-30);
+  ctx.strokeStyle="rgba(255,255,255,.07)"; ctx.lineWidth=1;
+  for(let k=0;k<=3;k++){const yy=12+k*(H-30)/3;ctx.beginPath();ctx.moveTo(8,yy);ctx.lineTo(W-8,yy);ctx.stroke();}
+  ctx.strokeStyle="#22e3d4"; ctx.lineWidth=2; ctx.beginPath();
+  for(let i=0;i<n;i++){const X=x(i),Y=y(px[i]);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}
+  ctx.stroke();
+  ctx.fillStyle="#22e3d4"; ctx.beginPath(); ctx.arc(x(n-1),y(px[n-1]),3,0,7); ctx.fill();
+}
+// ---------- dollar section (free-market USD/IRR from tgju.org/profile/price_dollar_rl) ----------
+// Same pattern as stock: the profile page embeds chartData daily closes (in RIAL);
+// parseHistoryJS extracts them → live price (last close) + a buildSignal score + a
+// line chart. Dollar is in rial → /10 for toman (used by the housing/stock USD ratios).
+function dollarToman(){const d=state.dollar;if(!d||!d.prices||!d.prices.length)return null;return d.prices[d.prices.length-1]/10;}
+async function fetchDollar(){
+  try{
+    const prices=parseHistoryJS(await tgjuFetch("https://www.tgju.org/profile/price_dollar_rl"));
+    if(!prices||prices.length<30)throw new Error("no history");
+    state.dollar={prices, ts:Date.now()};
+    try{localStorage.setItem("gt_dollar",JSON.stringify(state.dollar));}catch(e){}
+    if(state.market==="dollar")renderDollar();
+    else if(state.market==="housing")renderHousing();   // USD/m² ratio now has the live dollar
+    else if(state.market==="stock")renderStock();        // points/USD ratio too
+  }catch(e){
+    try{state.dollar=JSON.parse(localStorage.getItem("gt_dollar")||"null");}catch(e){}
+    if(state.market==="dollar")renderDollar();
+  }
+}
+function renderDollar(){
+  const el=document.getElementById("dollarPriceCard"); if(!el)return;
+  const fa=state.lang==="fa";
+  const f=(v,d=0)=>fa?faDigits(fmt(v,d)):fmt(v,d);
+  const st=state.dollar;
+  if(!st||!st.prices||st.prices.length<30){
+    el.innerHTML=`<div class="row"><span class="title">${t("dollar.title")}</span></div><div class="updated">${t("dollar.fetching")}</div>`;
+    fetchDollar(); return;
+  }
+  const px=st.prices;
+  const priceRial=px[px.length-1], priceToman=priceRial/10;
+  const prev=px.length>1?px[px.length-2]:priceRial;
+  const chg=prev?((priceRial-prev)/prev*100):0;
+  const sig=buildSignal(px,state.cfg);
+  const goldRial=(state.data.live&&state.data.live.price)||0;
+  const goldToman=goldRial?goldRial/10:0;
+  const perGold=goldToman&&priceToman?goldToman/priceToman:0;   // dollars per gram 18K gold
+  const up=chg>=0;
+  el.innerHTML=`<div class="row"><span class="title">${t("dollar.title")}</span><span class="unit">${t("dollar.toman")}</span></div>
+    <div class="price" style="color:var(--cyan)">${fmt(priceToman,0)}</div>
+    <div class="row"><span class="change" style="color:${up?"var(--green)":"var(--red)"}">${up?"▲":"▼"} ${f(Math.abs(chg),2)}%</span></div>
+    <div class="updated">${fa?"منبع: tgju.org/profile/price_dollar_rl":"source: tgju.org/profile/price_dollar_rl"}</div>`;
+  const gc=document.getElementById("dollarGaugeCard"); if(gc)gc.innerHTML=sig?gaugeSVG(sig.score,30,70):"";
+  const rc=document.getElementById("dollarRatiosCard");
+  if(rc)rc.innerHTML=`<div class="ratioGrid">
+      <span class="rl">${t("dollar.perGold")}</span><span class="rv">${perGold?f(perGold,1):"—"}</span>
+      <span class="rl">${t("signal.score")}</span><span class="rv" style="color:${ACOLOR[sig.action]}">${actionLabel(sig.action)} · ${f(sig.score)}/${f(100)}</span>
+    </div><div class="anote">${t("dollar.note")}</div>`;
+  renderLineChart("dollarChartCanvas",px);
 }
 function actionLabel(a){const map={BUY:"signal.buy",SELL:"signal.sell",HOLD:"signal.hold"};return t(map[a]||"signal.hold")}
 
@@ -1240,6 +1459,8 @@ function renderSettings(){
   rs.innerHTML=ro.map(([v,l])=>`<div class="seg ${state.refresh===v?"on":""}" data-v="${v}">${t(l)}</div>`).join("");
   rs.querySelectorAll(".seg").forEach(s=>s.onclick=()=>{state.refresh=+s.dataset.v;saveSettings();renderSettings();autoRefreshCycle()});
   const pi=document.getElementById("proxyInput"); if(pi){pi.value=state.proxyUrl||""; pi.onchange=()=>{let v=pi.value.trim(); if(v&&!/^https?:\/\//i.test(v))v="https://"+v; state.proxyUrl=v; pi.value=v; saveSettings(); renderLiveBadge(); fetchLive(false)}}
+  // dollar + housing reference-rate inputs removed: the dollar is now fetched LIVE
+  // from tgju.org (fetchDollar) and housing is a fixed benchmark — nothing to wire here.
   document.querySelector(".reset").onclick=()=>{
     state.cfg={...DEFAULTS}; state.refresh=30; state.indicator="ichimoku";
     state.range=90; state.chartView=null; state.chartLine=null; state.chartHover=null;
@@ -1697,6 +1918,8 @@ pushConfigToNative();
 setTab("dashboard");
 fetchLive(true);                 // auto-refresh on open: read tgju's geram18 directly (silent)
 fetchHistoryOnce();              // one-shot: refresh the 365-day chart history from tgju (best-effort, silent)
+fetchStock();                    // one-shot: fetch TEDPIX history from tgju.org/profile/gc30 (best-effort, silent)
+fetchDollar();                   // one-shot: fetch free-market dollar from tgju.org/profile/price_dollar_rl (best-effort, silent)
 let _refreshTimer=null;
 // Auto-refresh: wait state.refresh seconds AFTER the previous fetch COMPLETES,
 // then fetch again — never overlap. A fetch may take minutes if the Worker is
