@@ -918,14 +918,14 @@ function gaugeSVG(score, sellThr, buyThr){
   // LTR(en) lays left→right so sell comes first (→left).
   const sL=`${fa?"فروش ≤":"sell ≤"}${f(sell)}`, hL=fa?"نگه‌داری":"hold", bL=`${fa?"خرید ≥":"buy ≥"}${f(buy)}`;
   const legend=(fa?[[bL,"var(--green)"],[hL,"var(--yellow)"],[sL,"var(--red)"]]:[[sL,"var(--red)"],[hL,"var(--yellow)"],[bL,"var(--green)"]]).map(([txt,col])=>`<span style="color:${col}">${txt}</span>`).join("");
-  return `<svg viewBox="0 0 240 132" style="width:100%;max-width:320px;height:auto;display:block;margin:0 auto" font-family="inherit">
+  return `<svg viewBox="0 0 240 152" style="width:100%;max-width:320px;height:auto;display:block;margin:0 auto" font-family="inherit">
   <path d="${arc(0,sell,R)}" fill="none" stroke="var(--red)" stroke-width="12" stroke-linecap="round" opacity=".88"/>
   <path d="${arc(sell,buy,R)}" fill="none" stroke="var(--yellow)" stroke-width="12" stroke-linecap="round" opacity=".88"/>
   <path d="${arc(buy,100,R)}" fill="none" stroke="var(--green)" stroke-width="12" stroke-linecap="round" opacity=".88"/>
   ${tick(sell)}${tick(buy)}
   <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${needle}" stroke-width="3.5" stroke-linecap="round"/>
   <circle cx="${cx}" cy="${cy}" r="6" fill="var(--txt)"/>
-  ${T(cx,cy+19,"middle","var(--txt)",24,800,f(s)+`<tspan font-size="12" font-weight="400" fill="var(--dim)">/${f(100)}</tspan>`)}
+  ${T(cx,cy+33,"middle","var(--txt)",24,800,f(s)+`<tspan font-size="12" font-weight="400" fill="var(--dim)">/${f(100)}</tspan>`)}
 </svg>
 <div class="gaugeLegend">${legend}</div>`;
 }
