@@ -244,6 +244,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
     <div class="card" id="priceCard"></div>
     <div class="secTitle" data-i="signal.recommendation"></div>
     <div class="signalBox"><div id="badge"></div><div class="scoreLine" id="scoreLine"></div></div>
+    <div class="card" id="gaugeCard" style="padding:6px 8px 2px"></div>
     <div class="secTitle" data-i="dash.marketState"></div>
     <div class="card" id="marketState" style="padding:6px 12px"></div>
     <div class="secTitle" data-i="dash.performance"></div>
@@ -397,7 +398,9 @@ function hhllSeries(v,p){const o=new Array(v.length).fill(null);if(v.length<p)re
 // Ichimoku full series set on a close array: Tenkan(9), Kijun(26),
 // SpanA=(Tenkan+Kijun)/2, SpanB=Donchian(52). All length == v.length, null until warmup.
 function ichimokuSeries(v){const tenkan=hhllSeries(v,9),kijun=hhllSeries(v,26),spanB=hhllSeries(v,52);const spanA=new Array(v.length).fill(null);for(let i=0;i<v.length;i++){const a=tenkan[i],b=kijun[i];if(a!=null&&b!=null)spanA[i]=(a+b)/2}return{tenkan,kijun,spanA,spanB}}
-// Weighted-average scoring in [-100, +100]. v5 (CFG_VERSION 6): trend-regime-aware.
+// Weighted-average scoring in [0, 100] (0=strong sell, 50=neutral, 100=strong buy).
+// Per-indicator convictions stay [-100,+100]; the final score is rescaled to [0,100].
+// v5 (CFG_VERSION 7): trend-regime-aware.
 // Each indicator → a conviction in [-100,+100]; final score = round(Σ weight·conv).
 // Mean-reversion (RSI/Stoch/CCI/Bollinger) is GATED by the trend regime: in a BEAR
 // trend, oversold signals are suppressed (no buying a falling knife); in a BULL
@@ -461,7 +464,10 @@ function buildSignal(v,cfg){
     const c=conv[k];score+=W[k]*c;
     if(c!==0){const w=Math.round(W[k]*c);reasons.push(lab+(val!=null?" "+fmt(val,dec):"")+" → "+dlbl(c)+" ("+(w>0?"+":"")+w+")")}
   });
-  score=Math.round(score);
+  // Rescale the raw [-100,+100] blend to [0,100] (0=sell, 50=neutral, 100=buy) so
+  // the score, thresholds, gauge + sliders all share one 0..100 axis. The action
+  // gates below compare this rescaled score against the equally-rescaled buyScore/sellScore.
+  score=Math.round((score+100)/2);
   // ---- ACTION: HARD regime gate + EMA10-rising + CONFLUENCE + MACD-hist turn ----
   // v5: ≥3 of 5 trend-follow convictions must agree with the direction (confluence),
   // AND MACD histogram rising for BUY / falling for SELL (momentum turning, not just
@@ -517,12 +523,12 @@ function fmtHM(ms){if(!ms)return"—";const d=new Date(ms);if(isNaN(d.getTime())
 function fmtSiteTime(s){if(!s)return"—";const m=String(s).match(/([۰-۹0-9]+):([۰-۹0-9]+)(?::([۰-۹0-9]+))?/);if(!m)return"—";const hh=toLatin(m[1]).padStart(2,"0"),mm=toLatin(m[2]).padStart(2,"0"),ss=m[3]?":"+toLatin(m[3]).padStart(2,"0"):"";return state.lang==="fa"?faDigits(hh+":"+mm+ss):hh+":"+mm+ss}
 function t(k){return (I18N[state.lang][k]||I18N.en[k]||k)}
 const ACOLOR={BUY:"var(--buy)",SELL:"var(--sell)",LEAN_BUY:"var(--lbuy)",LEAN_SELL:"var(--lsell)",HOLD:"var(--hold)"};
-// CFG_VERSION 6 (signal v5): +confluence gate (≥3 of 5 trend-follow agree) + MACD-
-// histogram-turn confirmation + 5-day cooldown on the chart series. Default thresholds
-// raised ±35→±40: keeps only the stronger trend-aligned signals (score≥40), fewer /
-// less-cluttered arrows, comparable hit-rate. User can lower for more signals.
-const CFG_VERSION=6;
-const DEFAULTS={rsiBuy:30,rsiSell:70,buyScore:40,sellScore:-40,_v:CFG_VERSION};
+// CFG_VERSION 7 (signal v5): score rescaled from [-100,+100] to [0,100] (0=sell,
+// 50=neutral, 100=buy). Per-indicator convictions unchanged; only the final blend
+// + thresholds + sliders move to the 0..100 axis. Default thresholds 70/30.
+// (v6 kept the confluence gate + MACD-hist-turn + 5-day cooldown from v5.)
+const CFG_VERSION=7;
+const DEFAULTS={rsiBuy:30,rsiSell:70,buyScore:70,sellScore:30,_v:CFG_VERSION};
 // Personal Cloudflare Worker that relays tgju.org live prices (bypasses CORS).
 // The proxyUrl default — also restored by the "Reset to defaults" button.
 const PROXY_DEFAULT="https://plain1.enayati-farhad.workers.dev/";
@@ -753,7 +759,7 @@ function postBrowserNotif(sig){
   const title=map[sig.action]||"سیگنال طلا";
   const price=sig.price?faDigits(fmt(sig.price,0))+" ریال":"";
   const rsi=sig.rsi!=null?" | RSI "+fmt(sig.rsi,1):"";
-  const body="score "+(sig.score>0?"+":"")+sig.score+(price?"\nقیمت: "+price:"")+rsi;
+  const body="score "+fmt(sig.score)+"/"+fmt(100)+(price?"\nقیمت: "+price:"")+rsi;
   browserNotify(title, body, "gold-signal");
 }
 // Indicator input series for scoring: the daily history closes with the LIVE
@@ -776,7 +782,7 @@ function render(){
   const sig=vals.length>=30?buildSignal(vals,state.cfg):null;
   if(sig) maybeNotifyWeb(sig);
   const _lp=state.data.live&&state.data.live.price; if(_lp) checkPriceAlerts(_lp);
-  renderHeader();renderBanner();renderPrice(sig);renderBadge(sig);
+  renderHeader();renderBanner();renderPrice(sig);renderBadge(sig);renderGauge(sig);
   renderMarketState(sig);renderPerf();renderRange365();
   renderChartHint();renderIndToggle();renderChart();renderLegend(sig);renderChartSummary(sig);
   renderSignals(sig);renderSettings();renderNotif();renderTabs();renderSrc();renderLiveBadge();
@@ -814,8 +820,45 @@ function renderBadge(sig){
   const el=document.getElementById("badge"); const sl=document.getElementById("scoreLine");
   if(!sig){el.innerHTML="…";sl.textContent="";return}
   const c=ACOLOR[sig.action];
-  el.innerHTML=`<div class="badge" style="border-color:${c};color:${c};box-shadow:0 0 22px ${c.replace("var(","").replace(")","").includes("buy")?"#39ff7a55":sig.action==="SELL"?"#ff4d6d55":"#ffd23f55"}"><span class="lbl">${actionLabel(sig.action)}</span><span class="sc">score ${sig.score>0?"+":""}${sig.score}</span></div>`;
-  sl.textContent=t("signal.score")+": "+(sig.score>0?"+":"")+sig.score;
+  el.innerHTML=`<div class="badge" style="border-color:${c};color:${c};box-shadow:0 0 22px ${c.replace("var(","").replace(")","").includes("buy")?"#39ff7a55":sig.action==="SELL"?"#ff4d6d55":"#ffd23f55"}"><span class="lbl">${actionLabel(sig.action)}</span><span class="sc">${fmt(sig.score)}/${fmt(100)}</span></div>`;
+  sl.textContent=t("signal.score")+": "+fmt(sig.score)+"/"+fmt(100);
+}
+// Speedometer gauge: a semicircular 0..100 dial with three colored zones (red sell
+// ≤ sellScore, yellow hold, green buy ≥ buyScore), a needle at the current score, and
+// labeled tick markers at the sell (min) + buy (max) thresholds. Renders as inline SVG.
+function renderGauge(sig){
+  const el=document.getElementById("gaugeCard"); if(!el)return;
+  if(!sig||sig.score==null||!isFinite(sig.score)){el.innerHTML="";return;}
+  const fa=state.lang==="fa";
+  const f=v=>fa?faDigits(String(v)):String(v);
+  const buy=Math.max(50,Math.min(95,+state.cfg.buyScore||70));
+  const sell=Math.max(5,Math.min(50,+state.cfg.sellScore||30));
+  const s=Math.max(0,Math.min(100,sig.score|0));
+  const cx=120, cy=128, R=96;
+  const ang=val=>Math.PI*(1-val/100);              // 0→π (left), 100→0 (right)
+  const pt=(val,r)=>[cx+r*Math.cos(ang(val)), cy-r*Math.sin(ang(val))];
+  const arc=(a,b,r)=>{const[sx,sy]=pt(a,r),[ex,ey]=pt(b,r);return `M${sx.toFixed(1)} ${sy.toFixed(1)} A${r} ${r} 0 0 1 ${ex.toFixed(1)} ${ey.toFixed(1)}`;};
+  const [nx,ny]=pt(s,R-16);
+  const [s1x,s1y]=pt(sell,R), [s1ox,s1oy]=pt(sell,R+14);
+  const [b1x,b1y]=pt(buy,R),  [b1ox,b1oy]=pt(buy,R+14);
+  const [z0x,z0y]=pt(0,R+10), [z1x,z1y]=pt(100,R+10);
+  const needle=s<=sell?"var(--red)":s>=buy?"var(--green)":"var(--yellow)";
+  const T=(x,y,anchor,fill,fs,weight,txt)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" fill="${fill}" font-size="${fs}" font-weight="${weight}">${txt}</text>`;
+  el.innerHTML=
+`<svg viewBox="0 0 240 158" style="width:100%;max-width:330px;height:auto;display:block;margin:0 auto" font-family="inherit">
+  <path d="${arc(0,sell,R)}" fill="none" stroke="var(--red)" stroke-width="13" stroke-linecap="round"/>
+  <path d="${arc(sell,buy,R)}" fill="none" stroke="var(--yellow)" stroke-width="13" stroke-linecap="round"/>
+  <path d="${arc(buy,100,R)}" fill="none" stroke="var(--green)" stroke-width="13" stroke-linecap="round"/>
+  <line x1="${s1x.toFixed(1)}" y1="${s1y.toFixed(1)}" x2="${s1ox.toFixed(1)}" y2="${s1oy.toFixed(1)}" stroke="var(--txt)" stroke-width="2"/>
+  <line x1="${b1x.toFixed(1)}" y1="${b1y.toFixed(1)}" x2="${b1ox.toFixed(1)}" y2="${b1oy.toFixed(1)}" stroke="var(--txt)" stroke-width="2"/>
+  ${T(s1ox, s1oy+4, "middle", "var(--red)", 11, 700, (fa?"فروش ":"sell ")+f(sell))}
+  ${T(b1ox, b1oy+4, "middle", "var(--green)", 11, 700, (fa?"خرید ":"buy ")+f(buy))}
+  ${T(z0x, z0y+4, "start", "var(--dim)", 10, 400, f(0))}
+  ${T(z1x, z1y+4, "end", "var(--dim)", 10, 400, f(100))}
+  <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${needle}" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="${cx}" cy="${cy}" r="6" fill="var(--txt)"/>
+  ${T(cx, cy+22, "middle", "var(--txt)", 22, 800, f(s)+`<tspan font-size="12" font-weight="400" fill="var(--dim)">/${f(100)}</tspan>`)}
+</svg>`;
 }
 function actionLabel(a){const map={BUY:"signal.buy",SELL:"signal.sell",HOLD:"signal.hold"};return t(map[a]||"signal.hold")}
 
@@ -1127,7 +1170,7 @@ function renderChartSummary(sig){
 function renderSignals(sig){
   if(!sig){document.getElementById("sigHeader").innerHTML="…";return}
   const c=ACOLOR[sig.action];
-  document.getElementById("sigHeader").innerHTML=`<div class="badge" style="border-color:${c};color:${c};box-shadow:0 0 22px ${sig.action==="SELL"?"#ff4d6d44":sig.action==="BUY"?"#39ff7a44":"#ffd23f44"}"><span class="lbl">${actionLabel(sig.action)}</span><span class="sc">score ${sig.score>0?"+":""}${sig.score}</span></div>`;
+  document.getElementById("sigHeader").innerHTML=`<div class="badge" style="border-color:${c};color:${c};box-shadow:0 0 22px ${sig.action==="SELL"?"#ff4d6d44":sig.action==="BUY"?"#39ff7a44":"#ffd23f44"}"><span class="lbl">${actionLabel(sig.action)}</span><span class="sc">${fmt(sig.score)}/${fmt(100)}</span></div>`;
   document.getElementById("reasons").innerHTML=sig.reasons.map(r=>`<div class="rr"><span class="b">▸</span><span>${r}</span></div>`).join("");
   // pills derived from each indicator's conviction (sig.conv), so the on-screen
   // direction always matches the score. RSI 30-70 → conv 0 → HOLD (neutral).
@@ -1166,7 +1209,7 @@ function renderSignals(sig){
 // ---------- settings ----------
 function renderSettings(){
   // language selector removed — Persian is fixed (state.lang="fa", not loaded/saved).
-  const thr=[[t("settings.rsiBuy"),"rsiBuy",1,5,45],[t("settings.rsiSell"),"rsiSell",1,55,95],[t("settings.buyScore"),"buyScore",5,5,100],[t("settings.sellScore"),"sellScore",5,-100,-5]];
+  const thr=[[t("settings.rsiBuy"),"rsiBuy",1,5,45],[t("settings.rsiSell"),"rsiSell",1,55,95],[t("settings.buyScore"),"buyScore",5,50,95],[t("settings.sellScore"),"sellScore",5,5,50]];
   document.getElementById("thrRows").innerHTML=thr.map(([l,k,st,mn,mx])=>`<div class="stepRow"><span class="lab">${l}</span><div class="step"><button class="btn" data-act="dec" data-k="${k}" data-st="${st}" data-mn="${mn}">−</button><span class="sv" id="sv_${k}">${state.cfg[k]}</span><button class="btn" data-act="inc" data-k="${k}" data-st="${st}" data-mx="${mx}">+</button></div></div>`).join("");
   document.getElementById("thrRows").querySelectorAll(".btn").forEach(b=>b.onclick=()=>{const k=b.dataset.k,st=+b.dataset.st;if(b.dataset.act==="dec"){state.cfg[k]=Math.max(+b.dataset.mn,state.cfg[k]-st)}else{state.cfg[k]=Math.min(+b.dataset.mx,state.cfg[k]+st)}saveSettings();document.getElementById("sv_"+k).textContent=state.cfg[k];render()});
   // Price-threshold inputs (buy/sell price levels). Display is comma-grouped via
@@ -1209,7 +1252,7 @@ function renderSettings(){
       setTimeout(()=>{b.classList.remove("flashed"); b.textContent=orig},1100);
     }
   };
-  document.getElementById("defaultsNote").textContent=`defaults: rsi ${DEFAULTS.rsiBuy}/${DEFAULTS.rsiSell}, score ${DEFAULTS.buyScore}/${DEFAULTS.sellScore}`;
+  document.getElementById("defaultsNote").textContent=`defaults: rsi ${DEFAULTS.rsiBuy}/${DEFAULTS.rsiSell}, score buy≥${DEFAULTS.buyScore} / sell≤${DEFAULTS.sellScore} (of 100)`;
 }
 // LIVE/CACHED/OFFLINE status, derived from data source + age of last update.
 // live = source 'live' and fetched < 5 min ago; cached = fixture OR stale live
@@ -1345,7 +1388,7 @@ function renderNotif(){
           const title=map[sig.action]||"سیگنال طلا";
           const price=sig.price?faDigits(fmt(sig.price,0))+" ریال":"";
           const rsi=sig.rsi!=null?" | RSI "+fmt(sig.rsi,1):"";
-          const body="score "+(sig.score>0?"+":"")+sig.score+(price?"\nقیمت: "+price:"")+rsi;
+          const body="score "+fmt(sig.score)+"/"+fmt(100)+(price?"\nقیمت: "+price:"")+rsi;
           res=await browserNotify(title, body, "gold-signal-"+Date.now());
         }else{ res={ok:false,reason:"nodata"}; }
         if(res.ok){ flash("ok", fa?"سیگنالِ فعلی ارسال شد. ✅":"Current signal sent."); }
