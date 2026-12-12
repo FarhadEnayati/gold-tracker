@@ -358,7 +358,7 @@ const I18N = {
   "market.gold":"Gold","market.housing":"Housing","market.stock":"Stock","market.dollar":"Dollar",
   "housing.title":"Tehran housing (per m²)","housing.analysis":"Investment analysis","housing.sqm":"per m²","housing.toman":"tomans","housing.gramsGold":"price / 18K gold","housing.usd":"price / USD","housing.unitGold":"18K gold price","housing.unitUsd":"Dollar price","housing.note":"Housing is a fixed monthly benchmark (Tehran avg); the dollar is read live from tgju.org. Score = grams-of-18K-gold per m² vs the multi-year norm (~18 g): fewer grams → housing cheaper vs gold → buy signal.",
   "stock.title":"TEDPIX (TSE total index)","stock.analysis":"Investment analysis","stock.points":"points","stock.perGold":"price / 18K gold","stock.perUsd":"price / USD","stock.note":"Index + history from tgju.org/profile/gc30. Score = the same weighted indicator engine (RSI/MACD/EMA/…) as gold, applied to the TEDPIX daily series.","stock.fetching":"Fetching index…","stock.fail":"Index fetch failed — showing last cached value.",
-  "dollar.title":"Free-market dollar (per USD)","dollar.analysis":"Investment analysis","dollar.toman":"tomans","dollar.perGold":"USD / gram 18K gold","dollar.note":"Price + history from tgju.org/profile/price_dollar_rl. Score = the same weighted indicator engine (RSI/MACD/EMA/…) as gold, applied to the dollar's daily series.","dollar.fetching":"Fetching dollar…","dollar.fail":"Dollar fetch failed — showing last cached value.",
+  "dollar.title":"Free-market dollar (per USD)","dollar.analysis":"Investment analysis","dollar.toman":"tomans","dollar.perGold":"USD / 18K gold","dollar.note":"Price + history from tgju.org/profile/price_dollar_rl. Score = the same weighted indicator engine (RSI/MACD/EMA/…) as gold, applied to the dollar's daily series.","dollar.fetching":"Fetching dollar…","dollar.fail":"Dollar fetch failed — showing last cached value.",
   "settings.refRates":"Reference rates (other markets)","settings.dollarRate":"Dollar (free market, toman)","settings.housingRate":"Tehran housing (toman / m²)","settings.refHint":"The housing + stock sections use these. tgju's dollar page has a redirect bug, so set the current free-market dollar. Housing is monthly — update from kilid.com reports.",
   "price.title":"Gram 18K Gold","price.rials":"Tomans","price.date":"Time","price.lastUpdate":"Last update",
   "signal.buy":"BUY","signal.sell":"SELL","signal.leanBuy":"Lean Buy","signal.leanSell":"Lean Sell","signal.hold":"Hold",
@@ -390,7 +390,7 @@ const I18N = {
   "market.gold":"طلا","market.housing":"مسکن","market.stock":"بورس","market.dollar":"دلار",
   "housing.title":"مسکن تهران (هر متر)","housing.analysis":"تحلیلِ سرمایه‌گذاری","housing.sqm":"هر متر","housing.toman":"تومان","housing.gramsGold":"قیمت / طلای ۱۸","housing.usd":"قیمت / دلار","housing.unitGold":"قیمت طلای ۱۸","housing.unitUsd":"قیمت دلار","housing.note":"مسکن مرجعِ ماهانه‌ی ثابت (میانگینِ تهران) است و نرخِ دلار زنده از tgju.org خونده می‌شود. امتیاز = گرمِ طلای ۱۸ به‌ازایِ هر متر در برابرِ هنجارِ چندساله (~۱۸ گرم): هرچه گرم کمتر → مسکن ارزون‌تر از طلا → سیگنالِ خرید.",
   "stock.title":"شاخص کل بورس (TEDPIX)","stock.analysis":"تحلیلِ سرمایه‌گذاری","stock.points":"واحد","stock.perGold":"قیمت / طلای ۱۸","stock.perUsd":"قیمت / دلار","stock.note":"شاخص + تاریخچه از tgju.org/profile/gc30. امتیاز = همان موتورِ اندیکاتورِ وزن‌دارِ طلا (RSI/MACD/EMA/…) روی سریِ روزانه‌ی TEDPIX.","stock.fetching":"در حال دریافتِ شاخص…","stock.fail":"دریافتِ شاخص ناموفق بود — آخرین مقدارِ ذخیره‌شده نشان داده می‌شود.",
-  "dollar.title":"دلار آزاد (هر دلار)","dollar.analysis":"تحلیلِ سرمایه‌گذاری","dollar.toman":"تومان","dollar.perGold":"دلار/گرم طلای ۱۸","dollar.note":"قیمت + تاریخچه از tgju.org/profile/price_dollar_rl. امتیاز = همان موتورِ اندیکاتورِ وزن‌دارِ طلا (RSI/MACD/EMA/…) روی سریِ روزانه‌ی دلار.","dollar.fetching":"در حال دریافتِ دلار…","dollar.fail":"دریافتِ دلار ناموفق بود — آخرین مقدارِ ذخیره‌شده نشان داده می‌شود.",
+  "dollar.title":"دلار آزاد (هر دلار)","dollar.analysis":"تحلیلِ سرمایه‌گذاری","dollar.toman":"تومان","dollar.perGold":"دلار / طلای ۱۸","dollar.note":"قیمت + تاریخچه از tgju.org/profile/price_dollar_rl. امتیاز = همان موتورِ اندیکاتورِ وزن‌دارِ طلا (RSI/MACD/EMA/…) روی سریِ روزانه‌ی دلار.","dollar.fetching":"در حال دریافتِ دلار…","dollar.fail":"دریافتِ دلار ناموفق بود — آخرین مقدارِ ذخیره‌شده نشان داده می‌شود.",
   "settings.refRates":"نرخ‌های مرجع (بازارهای دیگر)","settings.dollarRate":"دلار (آزاد، تومان)","settings.housingRate":"مسکن تهران (تومان/متر)","settings.refHint":"بخش‌های مسکن + بورس از این نرخ‌ها استفاده می‌کنند. صفحه‌ی دلارِ tgju باگِ ریدایرکت دارد؛ پس نرخِ دلارِ آزادِ روز را وارد کنید. مسکن ماهانه‌ست — از گزارش‌های kilid.com به‌روز کنید.",
   "price.title":"طلای ۱۸ عیار (گرم)","price.rials":"تومان","price.date":"زمان","price.lastUpdate":"آخرین بروزرسانی",
   "signal.buy":"خرید","signal.sell":"فروش","signal.leanBuy":"میل به خرید","signal.leanSell":"میل به فروش","signal.hold":"نگه‌داری",
@@ -1112,7 +1112,7 @@ function renderDollar(){
   const sig=buildSignal(px,state.cfg);
   const goldRial=(state.data.live&&state.data.live.price)||0;
   const goldToman=goldRial?goldRial/10:0;
-  const perGold=goldToman&&priceToman?goldToman/priceToman:0;   // dollars per gram 18K gold
+  const perGold=goldToman&&priceToman?priceToman/goldToman:0;   // grams of 18K gold per dollar (دلار ÷ طلای ۱۸)
   const up=chg>=0;
   el.innerHTML=`<div class="row"><span class="title">${t("dollar.title")}</span><span class="unit">${t("dollar.toman")}</span></div>
     <div class="price" style="color:var(--cyan)">${fmt(priceToman,0)}</div>
@@ -1121,7 +1121,9 @@ function renderDollar(){
   const gc=document.getElementById("dollarGaugeCard"); if(gc)gc.innerHTML=sig?gaugeSVG(sig.score,30,70):"";
   const rc=document.getElementById("dollarRatiosCard");
   if(rc)rc.innerHTML=`<div class="ratioGrid">
-      <span class="rl">${t("dollar.perGold")}</span><span class="rv">${perGold?f(perGold,1):"—"}</span>
+      <span class="rl">${t("housing.unitGold")}</span><span class="rv">${goldToman?fmt(goldToman,0):"—"} ${t("housing.toman")}</span>
+      <span class="rl">${t("housing.unitUsd")}</span><span class="rv">${priceToman?fmt(priceToman,0):"—"} ${t("housing.toman")}</span>
+      <span class="rl">${t("dollar.perGold")}</span><span class="rv">${perGold?f(perGold,2):"—"}</span>
       <span class="rl">${t("signal.score")}</span><span class="rv" style="color:${ACOLOR[sig.action]}">${actionLabel(sig.action)} · ${f(sig.score)}/${f(100)}</span>
     </div><div class="anote">${t("dollar.note")}</div>`;
   renderLineChart("dollarChartCanvas",px);
