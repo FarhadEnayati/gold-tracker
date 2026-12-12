@@ -360,7 +360,7 @@ const I18N = {
   "stock.title":"TEDPIX (TSE total index)","stock.analysis":"Investment analysis","stock.points":"points","stock.perGold":"price / 18K gold","stock.perUsd":"price / USD","stock.note":"Index + history from tgju.org/profile/gc30. Score = the same weighted indicator engine (RSI/MACD/EMA/…) as gold, applied to the TEDPIX daily series.","stock.fetching":"Fetching index…","stock.fail":"Index fetch failed — showing last cached value.",
   "dollar.title":"Free-market dollar (per USD)","dollar.analysis":"Investment analysis","dollar.toman":"tomans","dollar.perGold":"USD / gram 18K gold","dollar.note":"Price + history from tgju.org/profile/price_dollar_rl. Score = the same weighted indicator engine (RSI/MACD/EMA/…) as gold, applied to the dollar's daily series.","dollar.fetching":"Fetching dollar…","dollar.fail":"Dollar fetch failed — showing last cached value.",
   "settings.refRates":"Reference rates (other markets)","settings.dollarRate":"Dollar (free market, toman)","settings.housingRate":"Tehran housing (toman / m²)","settings.refHint":"The housing + stock sections use these. tgju's dollar page has a redirect bug, so set the current free-market dollar. Housing is monthly — update from kilid.com reports.",
-  "price.title":"Gram 18K Gold","price.rials":"Rials","price.date":"Time","price.lastUpdate":"Last update",
+  "price.title":"Gram 18K Gold","price.rials":"Tomans","price.date":"Time","price.lastUpdate":"Last update",
   "signal.buy":"BUY","signal.sell":"SELL","signal.leanBuy":"Lean Buy","signal.leanSell":"Lean Sell","signal.hold":"Hold",
   "signal.recommendation":"Recommendation","signal.score":"Signal score","signal.reasons":"Why",
   "signal.disclaimer":"Signals are a technical read of the market, not a definitive call. Gold is volatile; confirm before trading.",
@@ -376,7 +376,7 @@ const I18N = {
   "chart.legend.tenkan":"Tenkan (9)","chart.legend.kijun":"Kijun (26)","chart.legend.kumo":"Kumo cloud","chart.legend.chikou":"Chikou (−26)","chart.future":"future","chart.indIchimoku":"Ichimoku","chart.indBollinger":"Bollinger",
   "settings.title":"Settings","settings.language":"Language","settings.lang.fa":"فارسی","settings.lang.en":"English",
   "settings.thresholds":"Signal thresholds","settings.rsiBuy":"RSI buy (oversold)","settings.rsiSell":"RSI sell (overbought)",
-  "settings.priceThresholds":"Price thresholds","settings.buyPrice":"Buy price threshold","settings.sellPrice":"Sell price threshold","settings.priceHint":"Alert when the live price crosses your level. Buy = price rises to/above your level; Sell = price falls to/below it. Leave empty to disable. Values are in rials — same unit as the price shown.","settings.buyPricePh":"e.g. 270,000,000","settings.sellPricePh":"e.g. 250,000,000","settings.curPriceHint":"Current price: {p} rials",
+  "settings.priceThresholds":"Price thresholds","settings.buyPrice":"Buy price threshold","settings.sellPrice":"Sell price threshold","settings.priceHint":"Alert when the live price crosses your level. Buy = price rises to/above your level; Sell = price falls to/below it. Leave empty to disable. Values are in tomans — same unit as the price shown.","settings.buyPricePh":"e.g. 27,000,000","settings.sellPricePh":"e.g. 25,000,000","settings.curPriceHint":"Current price: {p} tomans",
   "settings.buyScore":"Buy score","settings.sellScore":"Sell score","settings.refresh":"Auto-refresh (seconds)","settings.refresh.off":"Off","settings.liveData":"Live data","settings.liveDataHint":"Live price is read from tgju.org through a cloud Worker (default: a ready public Worker — fast + reliable). For even more speed/privacy, build your own Worker on www.cloudflare.com (free, 2 min) and paste its URL below.","status.live":"LIVE","status.cached":"CACHED","status.offline":"OFFLINE",
   "settings.source":"Data source","settings.about":"About",
   "settings.aboutText":"GoldTracker scrapes tgju.org for the 18-karat gram gold price and 365-day history, then computes RSI, Stochastic, MACD, Bollinger Bands, CCI, ADX/DI, ATR and EMA (20/50/200, golden/death cross) to produce a weighted buy/sell signal.",
@@ -392,7 +392,7 @@ const I18N = {
   "stock.title":"شاخص کل بورس (TEDPIX)","stock.analysis":"تحلیلِ سرمایه‌گذاری","stock.points":"واحد","stock.perGold":"قیمت / طلای ۱۸","stock.perUsd":"قیمت / دلار","stock.note":"شاخص + تاریخچه از tgju.org/profile/gc30. امتیاز = همان موتورِ اندیکاتورِ وزن‌دارِ طلا (RSI/MACD/EMA/…) روی سریِ روزانه‌ی TEDPIX.","stock.fetching":"در حال دریافتِ شاخص…","stock.fail":"دریافتِ شاخص ناموفق بود — آخرین مقدارِ ذخیره‌شده نشان داده می‌شود.",
   "dollar.title":"دلار آزاد (هر دلار)","dollar.analysis":"تحلیلِ سرمایه‌گذاری","dollar.toman":"تومان","dollar.perGold":"دلار/گرم طلای ۱۸","dollar.note":"قیمت + تاریخچه از tgju.org/profile/price_dollar_rl. امتیاز = همان موتورِ اندیکاتورِ وزن‌دارِ طلا (RSI/MACD/EMA/…) روی سریِ روزانه‌ی دلار.","dollar.fetching":"در حال دریافتِ دلار…","dollar.fail":"دریافتِ دلار ناموفق بود — آخرین مقدارِ ذخیره‌شده نشان داده می‌شود.",
   "settings.refRates":"نرخ‌های مرجع (بازارهای دیگر)","settings.dollarRate":"دلار (آزاد، تومان)","settings.housingRate":"مسکن تهران (تومان/متر)","settings.refHint":"بخش‌های مسکن + بورس از این نرخ‌ها استفاده می‌کنند. صفحه‌ی دلارِ tgju باگِ ریدایرکت دارد؛ پس نرخِ دلارِ آزادِ روز را وارد کنید. مسکن ماهانه‌ست — از گزارش‌های kilid.com به‌روز کنید.",
-  "price.title":"طلای ۱۸ عیار (گرم)","price.rials":"ریال","price.date":"زمان","price.lastUpdate":"آخرین بروزرسانی",
+  "price.title":"طلای ۱۸ عیار (گرم)","price.rials":"تومان","price.date":"زمان","price.lastUpdate":"آخرین بروزرسانی",
   "signal.buy":"خرید","signal.sell":"فروش","signal.leanBuy":"میل به خرید","signal.leanSell":"میل به فروش","signal.hold":"نگه‌داری",
   "signal.recommendation":"توصیه","signal.score":"امتیاز سیگنال","signal.reasons":"چرا",
   "signal.disclaimer":"سیگنال‌ها خوانشِ تکنیکالِ بازارند، نه توصیه‌ی قطعی. بازار طلا نوسانی است؛ پیش از معامله تأیید بگیرید.",
@@ -408,7 +408,7 @@ const I18N = {
   "chart.legend.tenkan":"تنکان (۹)","chart.legend.kijun":"کیجون (۲۶)","chart.legend.kumo":"ابر کومو","chart.legend.chikou":"چیکو (−۲۶)","chart.future":"آینده","chart.indIchimoku":"ایچیموکو","chart.indBollinger":"بولینگر",
   "settings.title":"تنظیمات","settings.language":"زبان","settings.lang.fa":"فارسی","settings.lang.en":"English",
   "settings.thresholds":"آستانه‌های سیگنال","settings.rsiBuy":"آستانه خرید RSI","settings.rsiSell":"آستانه فروش RSI",
-  "settings.priceThresholds":"آستانه‌های قیمت","settings.buyPrice":"آستانه قیمت خرید","settings.sellPrice":"آستانه قیمت فروش","settings.priceHint":"با عبورِ قیمتِ زنده از عددِ شما هشدار بده. خرید = قیمت به عددِ شما رسید یا بالاتر رفت؛ فروش = قیمت به عددِ شما رسید یا پایین‌تر آمد. خالی = خاموش. اعداد به ریال هستند — همان واحدِ قیمتِ نمایش‌داده‌شده.","settings.buyPricePh":"مثلاً ۲۷۰،۰۰۰،۰۰۰","settings.sellPricePh":"مثلاً ۲۵۰،۰۰۰،۰۰۰","settings.curPriceHint":"قیمتِ فعلی: {p} ریال",
+  "settings.priceThresholds":"آستانه‌های قیمت","settings.buyPrice":"آستانه قیمت خرید","settings.sellPrice":"آستانه قیمت فروش","settings.priceHint":"با عبورِ قیمتِ زنده از عددِ شما هشدار بده. خرید = قیمت به عددِ شما رسید یا بالاتر رفت؛ فروش = قیمت به عددِ شما رسید یا پایین‌تر آمد. خالی = خاموش. اعداد به تومان هستند — همان واحدِ قیمتِ نمایش‌داده‌شده.","settings.buyPricePh":"مثلاً ۲۷،۰۰۰،۰۰۰","settings.sellPricePh":"مثلاً ۲۵،۰۰۰،۰۰۰","settings.curPriceHint":"قیمتِ فعلی: {p} تومان",
   "settings.buyScore":"امتیاز خرید","settings.sellScore":"امتیاز فروش","settings.refresh":"به‌روزرسانی خودکار","settings.refresh.off":"خاموش","settings.liveData":"داده‌ی زنده","settings.liveDataHint":"قیمتِ زنده از tgju.org از طریقِ یک Workerِ ابری خونده می‌شه (پیش‌فرض: یک Workerِ آماده — سریع و مطمئن). برایِ سرعت/حریمِ خصوصیِ بیشتر، Workerِ شخصیِ خودت رو در www.cloudflare.com بساز (رایگان، ۲ دقیقه) و آدرسش رو اینجا بذار.","status.live":"زنده","status.cached":"ذخیره‌شده","status.offline":"آفلاین",
   "settings.source":"منبع داده","settings.about":"درباره برنامه",
   "settings.aboutText":"GoldTracker داده‌ی قیمت طلای ۱۸ عیار و تاریخچه‌ی ۳۶۵ روزه را از tgju.org می‌خواند و با RSI، استوکاستیک، MACD، باندهای بولینگر، CCI، ADX/DI، ATR و EMA (۲۰/۵۰/۲۰۰ و تقاطع طلایی/مرگ)، یک سیگنال وزن‌دار خرید/فروش می‌سازد.",
@@ -718,7 +718,7 @@ function firePriceAlert(dir, price){
   const isBuy=dir==="up";
   const thr=isBuy?(+state.buyPrice||0):(+state.sellPrice||0);
   const title=isBuy?(fa?"📈 عبور از آستانه‌ی قیمت خرید":"📈 Buy price threshold crossed"):(fa?"📉 عبور از آستانه‌ی قیمت فروش":"📉 Sell price threshold crossed");
-  const body=fa?("قیمتِ طلا به "+faDigits(fmt(price,0))+" ریال رسید و از آستانه‌ی "+(isBuy?"خرید":"فروش")+" ("+faDigits(fmt(thr,0))+") عبور کرد."):"Gold price "+fmt(price,0)+" — crossed the "+(isBuy?"buy":"sell")+" threshold ("+fmt(thr,0)+").";
+  const body=fa?("قیمتِ طلا به "+faDigits(fmt(price/10,0))+" تومان رسید و از آستانه‌ی "+(isBuy?"خرید":"فروش")+" ("+faDigits(fmt(thr/10,0))+") عبور کرد."):"Gold price "+fmt(price/10,0)+" — crossed the "+(isBuy?"buy":"sell")+" threshold ("+fmt(thr/10,0)+").";
   try{
     if(window.Android&&Android.isNotificationsEnabled&&Android.isNotificationsEnabled()&&Android.postPriceAlert){
       Android.postPriceAlert(dir, price||0, thr);   // native dedups via K_LAST_PRICE_DIR
@@ -828,7 +828,7 @@ async function notifDiagnose(){
 function postBrowserNotif(sig){
   const map={BUY:"📈 سیگنال خرید طلا",SELL:"📉 سیگنال فروش طلا",HOLD:"⏸ سیگنال طلا به نگه‌داری تغییر کرد"};
   const title=map[sig.action]||"سیگنال طلا";
-  const price=sig.price?faDigits(fmt(sig.price,0))+" ریال":"";
+  const price=sig.price?faDigits(fmt(sig.price/10,0))+" تومان":"";
   const rsi=sig.rsi!=null?" | RSI "+fmt(sig.rsi,1):"";
   const body="score "+fmt(sig.score)+"/"+fmt(100)+(price?"\nقیمت: "+price:"")+rsi;
   browserNotify(title, body, "gold-signal");
@@ -877,14 +877,14 @@ function renderPrice(){
   // update" line under the change % shows HH:MM of the last successful refresh.
   document.getElementById("priceCard").innerHTML=`
    <div class="row"><span class="title">${t("price.title")}</span><span class="unit">${t("price.rials")}</span></div>
-   <div class="price"${(!_fetching&&liveTgju)?"":' style="color:var(--dim)"'}>${(live&&state.data.source==="live")?fmt(live.price):"—"}</div>
+   <div class="price"${(!_fetching&&liveTgju)?"":' style="color:var(--dim)"'}>${(live&&state.data.source==="live")?fmt(live.price/10):"—"}</div>
    <div class="fetchRow" id="fetchRow"><span class="fetchTxt">${state.lang==="fa"?"در حال به‌روزرسانی":"Updating"}</span><span class="fd" id="fetchDots"></span></div>
    <div class="row"><span class="change" style="color:${cc}">${live?(up?"▲":"▼")+" "+fmt(Math.abs(live.changePercent),2)+"%":"—"}</span></div>
    <div class="updated">${t("price.lastUpdate")}: ${fmtHM(state.lastSuccess||state.lastUpdate)}</div>
    <div class="divider"></div>
    <div class="stats">
-     <div class="stat"><div class="l" style="color:var(--red)">${state.lang==="fa"?"کمترین":"Low"}</div><div class="v" style="color:var(--red)">${live?fmt(live.low):"—"}</div></div>
-     <div class="stat"><div class="l" style="color:var(--green)">${state.lang==="fa"?"بیشترین":"High"}</div><div class="v" style="color:var(--green)">${live?fmt(live.high):"—"}</div></div>
+     <div class="stat"><div class="l" style="color:var(--red)">${state.lang==="fa"?"کمترین":"Low"}</div><div class="v" style="color:var(--red)">${live?fmt(live.low/10):"—"}</div></div>
+     <div class="stat"><div class="l" style="color:var(--green)">${state.lang==="fa"?"بیشترین":"High"}</div><div class="v" style="color:var(--green)">${live?fmt(live.high/10):"—"}</div></div>
      <div class="stat"><div class="l" style="color:var(--cyan)">${t("price.date")}</div><div class="v" style="color:var(--cyan)">${fmtSiteTime(live&&live.dateFa)}</div></div>
    </div>`;
 }
@@ -1019,17 +1019,63 @@ function renderStock(){
 }
 function renderLineChart(canvasId, px){
   const cv=document.getElementById(canvasId); if(!cv)return;
-  const ctx=cv.getContext("2d"); const W=cv.width,H=cv.height;
+  cv._lcPx=px;
+  const ctx=cv.getContext("2d");
+  const dpr=Math.max(1,window.devicePixelRatio||1);
+  const cssW=Math.max(160,(cv.parentElement.clientWidth-12)||600), cssH=220;
+  cv.style.width=cssW+"px"; cv.style.height=cssH+"px"; cv.width=cssW*dpr; cv.height=cssH*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const W=cssW,H=cssH,padL=10,padR=62,padT=12,padB=12;
   ctx.clearRect(0,0,W,H);
-  const n=px.length;
+  const n=px.length; if(n<2)return;
   const lo=Math.min(...px), hi=Math.max(...px), rng=hi-lo||1;
-  const x=i=>10+i/(n-1)*(W-20), y=v=>H-12-((v-lo)/rng)*(H-30);
-  ctx.strokeStyle="rgba(255,255,255,.07)"; ctx.lineWidth=1;
-  for(let k=0;k<=3;k++){const yy=12+k*(H-30)/3;ctx.beginPath();ctx.moveTo(8,yy);ctx.lineTo(W-8,yy);ctx.stroke();}
-  ctx.strokeStyle="#22e3d4"; ctx.lineWidth=2; ctx.beginPath();
-  for(let i=0;i<n;i++){const X=x(i),Y=y(px[i]);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}
+  const iw=W-padL-padR, ih=H-padT-padB;
+  const xF=i=>padL+i/(n-1)*iw, yF=v=>padT+ih-((v-lo)/rng)*ih;
+  // grid + right-axis price labels
+  ctx.font="9px monospace"; ctx.textBaseline="middle"; ctx.textAlign="right";
+  for(let k=0;k<=4;k++){const v=lo+k/4*rng;const yy=yF(v);
+    ctx.strokeStyle="rgba(255,255,255,.07)";ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(padL,yy);ctx.lineTo(W-padR,yy);ctx.stroke();
+    ctx.fillStyle="#7e8ba6";ctx.fillText(fmt(v,0),W-3,yy);}
+  // price line + last dot + label
+  ctx.strokeStyle="#22e3d4";ctx.lineWidth=2;ctx.beginPath();
+  for(let i=0;i<n;i++){const X=xF(i),Y=yF(px[i]);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}
   ctx.stroke();
-  ctx.fillStyle="#22e3d4"; ctx.beginPath(); ctx.arc(x(n-1),y(px[n-1]),3,0,7); ctx.fill();
+  const lx=xF(n-1),ly=yF(px[n-1]);
+  ctx.fillStyle="#22e3d4";ctx.beginPath();ctx.arc(lx,ly,3,0,7);ctx.fill();
+  ctx.font="10px monospace";ctx.textAlign="right";ctx.textBaseline="alphabetic";
+  ctx.fillText(fmt(px[n-1],0),lx-5,padT+10);
+  // expose the pixel<->index map for the hover handler
+  cv._lcMap={padL,padR,padT,padB,iw,ih,n,xF,yF};
+  // hover crosshair: a held finger OR mouse draws a dashed cross + price tag.
+  // Stock + dollar series are bare closes (no timestamps) -> price only, no date.
+  const h=cv._lcHover;
+  if(h!=null&&h>=0&&h<n){
+    const X=xF(h),Y=yF(px[h]);
+    ctx.strokeStyle="rgba(255,210,63,.8)";ctx.lineWidth=1;ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(X,padT);ctx.lineTo(X,padT+ih);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(padL,Y);ctx.lineTo(W-padR,Y);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle="#ffd23f";ctx.beginPath();ctx.arc(X,Y,3.5,0,7);ctx.fill();
+    const tag=fmt(px[h],0);ctx.font="9px monospace";
+    ctx.fillStyle="#ffd23f";ctx.fillRect(W-padR,Y-7,padR,14);
+    ctx.fillStyle="#11192a";ctx.textAlign="right";ctx.textBaseline="middle";ctx.fillText(tag,W-3,Y);
+  }
+  // bind hover handlers once per canvas (pointer events cover mouse + touch)
+  if(!cv._lcBound){
+    cv._lcBound=true;
+    const idxFromEvent=ev=>{
+      const m=cv._lcMap; if(!m)return null;
+      const rect=cv.getBoundingClientRect();
+      const cx=ev.clientX-rect.left;
+      const fi=Math.round((cx-m.padL)/m.iw*(m.n-1));
+      return Math.max(0,Math.min(m.n-1,fi));
+    };
+    const move=ev=>{const i=idxFromEvent(ev); if(i==null)return; if(cv._lcHover!==i){cv._lcHover=i; renderLineChart(canvasId, cv._lcPx);}};
+    const leave=()=>{ if(cv._lcHover!=null){cv._lcHover=null; renderLineChart(canvasId, cv._lcPx);} };
+    cv.addEventListener("pointermove",move);
+    cv.addEventListener("pointerdown",move);
+    cv.addEventListener("pointerleave",leave);
+  }
 }
 // ---------- dollar section (free-market USD/IRR from tgju.org/profile/price_dollar_rl) ----------
 // Same pattern as stock: the profile page embeds chartData daily closes (in RIAL);
@@ -1242,7 +1288,7 @@ function renderChart(){
   ctx.strokeStyle="#1c2740";ctx.lineWidth=1;ctx.setLineDash([3,4]);
   for(let p=Math.ceil(mn/gstep)*gstep;p<=mx;p+=gstep){const y=Y(p);if(y<padT+2||y>padT+ih-2)continue;
     ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();
-    ctx.fillStyle="#7e8ba6";ctx.textAlign="right";ctx.fillText(fmt(p,0),W-3,y)}
+    ctx.fillStyle="#7e8ba6";ctx.textAlign="right";ctx.fillText(fmt(p/10,0),W-3,y)}
   ctx.setLineDash([]);
   // date labels along the bottom (~5, evenly spaced by slot — Gregorian M/D, Persian digits)
   ctx.fillStyle="#7e8ba6";ctx.textBaseline="top";ctx.textAlign="center";
@@ -1295,7 +1341,7 @@ function renderChart(){
   if(todaySlot<M){ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=1;ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(xNow,padT);ctx.lineTo(xNow,padT+ih);ctx.stroke();ctx.setLineDash([])}
   // last price dot + label — at today's candle, only when today is in view
   const lv=(todaySlot<M)?price[todaySlot]:null;if(lv!=null){ctx.beginPath();ctx.fillStyle="#22e3d4";ctx.arc(xNow,Y(lv),3.5,0,7);ctx.fill();
-    ctx.fillStyle="#22e3d4";ctx.font="10px monospace";ctx.textAlign="end";ctx.fillText(fmt(lv,0),xNow-4,padT+10)}
+    ctx.fillStyle="#22e3d4";ctx.font="10px monospace";ctx.textAlign="end";ctx.fillText(fmt(lv/10,0),xNow-4,padT+10)}
   // touch crosshair: held finger draws a horizontal line at that price + price tag
   // on the right axis (+ a vertical line + date tag at the touched slot). Follows the
   // finger on move, persists on release, clears on a new data fetch or tab switch.
@@ -1305,7 +1351,7 @@ function renderChart(){
     if(y>=padT&&y<=padT+ih){
       ctx.strokeStyle="rgba(255,210,63,.75)";ctx.lineWidth=1;ctx.setLineDash([4,4]);
       ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();ctx.setLineDash([]);
-      const tag=fmt(cl.price,0);ctx.font="9px monospace";
+      const tag=fmt(cl.price/10,0);ctx.font="9px monospace";
       ctx.fillStyle="#ffd23f";ctx.fillRect(W-padR,y-7,padR,14);
       ctx.fillStyle="#11192a";ctx.textAlign="right";ctx.textBaseline="middle";ctx.fillText(tag,W-3,y);
     }
@@ -1341,7 +1387,7 @@ function renderChart(){
     if(yh>=padT&&yh<=padT+ih){
       ctx.strokeStyle="rgba(34,227,212,.7)";ctx.lineWidth=1;ctx.setLineDash([4,4]);
       ctx.beginPath();ctx.moveTo(padL,yh);ctx.lineTo(W-padR,yh);ctx.stroke();ctx.setLineDash([]);
-      const tag=fmt(ch.price,0);ctx.font="9px monospace";
+      const tag=fmt(ch.price/10,0);ctx.font="9px monospace";
       ctx.fillStyle="#22e3d4";ctx.fillRect(W-padR,yh-7,padR,14);
       ctx.fillStyle="#11192a";ctx.textAlign="right";ctx.textBaseline="middle";ctx.fillText(tag,W-3,yh);
     }
@@ -1356,15 +1402,15 @@ function renderLegend(sig){
   const kumoColor=(sA!=null&&sB!=null)?(sA>=sB?"#39ff7a":"#ff4d6d"):"#888";
   const kumoTxt=(sA!=null&&sB!=null)?(sA>=sB?(state.lang==="fa"?"صعودی":"bullish"):(state.lang==="fa"?"نزولی":"bearish")):"—";
   const rows=[
-   ["#22e3d4",t("chart.legend.price")+" · "+fmt(full[li]||0)],
-   ["#ffd23f",t("chart.legend.ema20")+" · "+(e20?fmt(e20,0):"—")],
-   ["#a06bff",t("chart.legend.ema50")+" · "+(e50?fmt(e50,0):"—")],
+   ["#22e3d4",t("chart.legend.price")+" · "+fmt((full[li]||0)/10)],
+   ["#ffd23f",t("chart.legend.ema20")+" · "+(e20?fmt(e20/10,0):"—")],
+   ["#a06bff",t("chart.legend.ema50")+" · "+(e50?fmt(e50/10,0):"—")],
   ];
   if(state.indicator==="bollinger"){
-    rows.push(["#4d8bff",t("chart.legend.boll")+" · "+(b.lower?fmt(b.lower,0):"—")+" / "+(b.upper?fmt(b.upper,0):"—")]);
+    rows.push(["#4d8bff",t("chart.legend.boll")+" · "+(b.lower?fmt(b.lower/10,0):"—")+" / "+(b.upper?fmt(b.upper/10,0):"—")]);
   }else{
-    rows.push(["#ff8a5b",t("chart.legend.tenkan")+" · "+(tk?fmt(tk,0):"—")]);
-    rows.push(["#5b8def",t("chart.legend.kijun")+" · "+(kj?fmt(kj,0):"—")]);
+    rows.push(["#ff8a5b",t("chart.legend.tenkan")+" · "+(tk?fmt(tk/10,0):"—")]);
+    rows.push(["#5b8def",t("chart.legend.kijun")+" · "+(kj?fmt(kj/10,0):"—")]);
     rows.push([kumoColor,t("chart.legend.kumo")+" · "+kumoTxt]);
     rows.push(["rgba(34,227,212,.7)",t("chart.legend.chikou")]);
   }
@@ -1444,14 +1490,14 @@ function renderSettings(){
     // number the threshold is compared to. Falls back to nothing if no live price
     // yet (cached/offline).
     const curLive=(state.data.live&&state.data.live.price)||0;
-    const curLine=curLive>0?t("settings.curPriceHint").replace("{p}",fmtPriceInput(curLive)):"";
+    const curLine=curLive>0?t("settings.curPriceHint").replace("{p}",fmtPriceInput(curLive/10)):"";
     pth.innerHTML=
       (curLine?'<div class="proxyHint" style="margin-top:0">'+curLine+'</div>':'')+
-      '<div class="stepRow"><span class="lab">'+t("settings.buyPrice")+'</span><input class="priceInput" id="buyPriceInput" inputmode="numeric" autocomplete="off" placeholder="'+t("settings.buyPricePh")+'" value="'+fmtPriceInput(state.buyPrice)+'"></div>'+
-      '<div class="stepRow"><span class="lab">'+t("settings.sellPrice")+'</span><input class="priceInput" id="sellPriceInput" inputmode="numeric" autocomplete="off" placeholder="'+t("settings.sellPricePh")+'" value="'+fmtPriceInput(state.sellPrice)+'"></div>';
+      '<div class="stepRow"><span class="lab">'+t("settings.buyPrice")+'</span><input class="priceInput" id="buyPriceInput" inputmode="numeric" autocomplete="off" placeholder="'+t("settings.buyPricePh")+'" value="'+fmtPriceInput(state.buyPrice/10)+'"></div>'+
+      '<div class="stepRow"><span class="lab">'+t("settings.sellPrice")+'</span><input class="priceInput" id="sellPriceInput" inputmode="numeric" autocomplete="off" placeholder="'+t("settings.sellPricePh")+'" value="'+fmtPriceInput(state.sellPrice/10)+'"></div>';
     const wire=(id,key)=>{const el=document.getElementById(id);if(!el)return;
-      el.addEventListener("input",()=>{state[key]=parsePriceInput(el.value);saveSettings();});
-      el.addEventListener("blur",()=>{el.value=fmtPriceInput(state[key]);});
+      el.addEventListener("input",()=>{state[key]=parsePriceInput(el.value)*10;saveSettings();});
+      el.addEventListener("blur",()=>{el.value=fmtPriceInput(state[key]/10);});
     };
     wire("buyPriceInput","buyPrice"); wire("sellPriceInput","sellPrice");
   }
@@ -1608,7 +1654,7 @@ function renderNotif(){
         if(sig){
           const map={BUY:"📈 سیگنال خرید طلا",SELL:"📉 سیگنال فروش طلا",HOLD:"⏸ سیگنال طلا به نگه‌داری تغییر کرد"};
           const title=map[sig.action]||"سیگنال طلا";
-          const price=sig.price?faDigits(fmt(sig.price,0))+" ریال":"";
+          const price=sig.price?faDigits(fmt(sig.price/10,0))+" تومان":"";
           const rsi=sig.rsi!=null?" | RSI "+fmt(sig.rsi,1):"";
           const body="score "+fmt(sig.score)+"/"+fmt(100)+(price?"\nقیمت: "+price:"")+rsi;
           res=await browserNotify(title, body, "gold-signal-"+Date.now());
@@ -1955,7 +2001,7 @@ window.addEventListener("resize",()=>{renderChart()})
   const THRESH=70;
   let startY=0, dy=0, pulling=false, armed=false;
   main.addEventListener("touchstart",e=>{
-    if(e.target.closest&&e.target.closest("#chartCanvas")) return; // chart pinch/pan handled separately
+    if(e.target.closest&&e.target.closest("canvas")) return; // chart pinch/pan handled separately
     if((window.scrollY||document.documentElement.scrollTop||document.body.scrollTop)>2) return; // only at top
     startY=e.touches[0].clientY; dy=0; pulling=true; armed=false;
   },{passive:true});
